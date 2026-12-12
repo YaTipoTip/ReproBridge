@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib
 
 root = Path(__file__).resolve().parents[1]
-target = root.parent / "ReproBridge_2.0.0_RELEASE.zip"
+target = root.parent / "ReproBridge_2.1.0_RELEASE.zip"
 with ZipFile(target, "w", ZIP_DEFLATED) as z:
     for name in [
         "assets",

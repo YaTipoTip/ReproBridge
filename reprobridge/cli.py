@@ -17,6 +17,7 @@ from .core import (
     ReproError,
     digest,
     materialize,
+    matches,
     read_snapshot,
     scan,
     snapshot_hash,
@@ -86,6 +87,10 @@ def capture(a, root, files, engine):
     cmd = shlex.split(a.command) if a.command else auto
     if a.pytest:
         cmd = pytest_argv(a.pytest, files)
+    if a.source and (a.files_only or not any(matches(p, a.source) for p in files)):
+        raise ReproError(
+            "Use --source with matching relative paths and without --files-only"
+        )
     if a.files_only and a.shrink_json:
         raise ReproError("Use --files-only or --shrink-json separately")
     if a.preview and a.open:
@@ -118,6 +123,7 @@ def capture(a, root, files, engine):
         a.image,
         require_text=a.require_text or "",
         pytest_node=cmd[-1] if a.pytest else "",
+        compiler_locations=True,
     )
     log(
         f"{', '.join(langs)} · {len(deps)} dependencies · {engine} · {len(files)} files"
@@ -130,6 +136,11 @@ def capture(a, root, files, engine):
     if not a.match_explicit and any(
         x in first.signature
         for x in (
+            "Unknown option:",
+            "unrecognized command-line option",
+            "unknown argument:",
+            "fatal error 100:",
+            "No such file or directory",
             "ModuleNotFoundError:",
             "ERR_MODULE_NOT_FOUND",
             "Cannot find module",
@@ -143,7 +154,7 @@ def capture(a, root, files, engine):
         )
     ):
         raise ReproError(
-            "Possible missing dependency or entry point. Prepare environment or explicitly target with --match."
+            "Possible missing dependency or entry point. Check the tool, flags and environment, or explicitly target with --match."
         )
     c = replace(
         c, exit_code=first.code, fingerprint=digest(first.signature), sites=first.sites
@@ -156,7 +167,9 @@ def capture(a, root, files, engine):
     while True:
         previous = result
         rounds += 1
-        result = reducer.reduce(previous, a.keep, not a.files_only, a.shrink_json)
+        result = reducer.reduce(
+            previous, a.keep, not a.files_only, a.shrink_json, tuple(a.source)
+        )
         if (
             not a.until_stable
             or result == previous
@@ -222,6 +235,7 @@ def capture(a, root, files, engine):
             exit_code=c.exit_code,
             fingerprint=c.fingerprint,
             sites=c.sites,
+            compiler_locations=True,
             require_text=c.require_text,
         ),
     )
@@ -323,6 +337,17 @@ def main(argv_in=None):
     wizard = sub.add_parser("start", help="Pick a command or pytest test interactively")
     wizard.add_argument("project", type=Path, nargs="?", default=Path.cwd())
     wizard.add_argument("--exclude", action="append", default=[])
+    listing = sub.add_parser(
+        "languages", help="List known extensions and suggested commands"
+    )
+    listing.add_argument("--json", action="store_true")
+    wizard.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="Choose UTF-8 source files to shrink",
+    )
     wizard.add_argument("--open", action="store_true")
     sub.add_parser("doctor", help="Host tools and isolation engines")
     sub.add_parser("demo", help="Reduce a built-in Python example, no project needed")
@@ -430,6 +455,13 @@ def main(argv_in=None):
         b.add_argument("--setup")
         b.add_argument("--setup-timeout", type=float, default=120)
         b.add_argument("--exit-code", type=int)
+        b.add_argument(
+            "--source",
+            action="append",
+            default=[],
+            metavar="GLOB",
+            help="Limit line reduction to matching UTF-8 files in any language. Repeat for multiple patterns.",
+        )
         b.add_argument("--keep", action="append", default=[])
         b.add_argument("--verify", type=int, default=2)
         b.add_argument("--max-tests", type=int, default=60)
@@ -442,6 +474,32 @@ def main(argv_in=None):
         return 0
     a = p.parse_args(args)
     try:
+        if a.action == "languages":
+            from .languages import GROUPS, TOOLS
+
+            items = {
+                name: {
+                    "extensions": ["." + x for x in exts.split()],
+                    "commands": {
+                        ext: TOOLS[ext]
+                        for ext in ("." + x for x in exts.split())
+                        if ext in TOOLS
+                    },
+                }
+                for name, exts in GROUPS.items()
+            }
+            rows = [
+                f"{name:16} {', '.join(item['extensions']):26} {', '.join(dict.fromkeys(item['commands'].values()))}"
+                for name, item in items.items()
+            ]
+            show(
+                items,
+                "Language         Extensions                 Suggested tool (requires installation)\n"
+                + "\n".join(rows)
+                + "\nOther languages: capture --command 'tool entry.ext' --source '*.ext'",
+                a.json,
+            )
+            return 0
         if a.action == "start":
             snap = read_snapshot(a.project, a.exclude)
             root = a.project.resolve()
@@ -453,6 +511,7 @@ def main(argv_in=None):
             selected.match_explicit = False
             selected.match = "(?s).+"
             selected.open = a.open
+            selected.source = a.source
             capture(selected, root, snap.files, policy(selected))
             return 0
         if a.action == "demo":

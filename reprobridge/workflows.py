@@ -8,6 +8,7 @@ from pathlib import Path
 from .bundle import detect, guard
 from .core import MANIFESTS, Config, ReproError, read_snapshot, snapshot_hash
 from .inputs import read_case
+from .languages import suggestions
 
 
 def demo_project():
@@ -215,6 +216,11 @@ def guided_args(project, snap):
             options.append(("--pytest", path + "::" + name.decode("ascii")))
             if len(options) >= 15:
                 break
+    for candidate in suggestions(snap.files):
+        if len(options) >= 15:
+            break
+        if candidate != cmd:
+            options.append(("--command", shlex.join(candidate)))
     for i, (mode, value) in enumerate(options, 1):
         print(f"  {i}. {mode[2:]}  {ascii(value)}")
     answer = input("Select a number or type a command (Enter cancels): ").strip()

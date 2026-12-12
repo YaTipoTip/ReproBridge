@@ -83,7 +83,6 @@ MANIFESTS = {
     "tsconfig.json",
     "jsconfig.json",
 }
-SOURCE_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts", ".cts"}
 MAX_OUTPUT = 1024 * 1024
 MAX_FILES = 10000
 MAX_BYTES = 100 * 1024 * 1024
@@ -110,8 +109,11 @@ class Config:
     sites: tuple[tuple[str, int], ...] | None = None
     require_text: str = ""
     pytest_node: str = ""
+    compiler_locations: bool = False
 
     def __post_init__(self):
+        if type(self.compiler_locations) is not bool:
+            raise ReproError("Invalid compiler location option")
         if not isinstance(self.pytest_node, str) or len(self.pytest_node) > 1024:
             raise ReproError("Invalid pytest node")
         if not isinstance(self.require_text, str) or len(self.require_text) > 512:
@@ -465,6 +467,34 @@ def normalized_output(output, project):
     return clean
 
 
+def compiler_diagnostic(clean, files):
+    """Match diagnostics in project files. Keep error codes, messages and order."""
+    primary = []
+    sites = []
+    for line in clean.splitlines():
+        line = line.strip()
+        m = re.fullmatch(
+            r"(.{1,1024}?)\(([0-9]{1,9})(?:,[0-9]+)?\)\s*:\s*((?:fatal )?error(?: [A-Za-z]*[0-9]+)?:.*)",
+            line,
+        )
+        if not m:
+            m = re.fullmatch(
+                r"([^:]{1,1024}):([0-9]{1,9})(?::[0-9]{1,9})?:\s*(.+)", line
+            )
+            if not m:
+                continue
+            if not re.match(r"(?:fatal )?error(?: [A-Za-z]*[0-9]+)?:", m[3]) and not m[
+                1
+            ].endswith(".go"):
+                continue
+        name = m[1].replace("\\", "/").removeprefix("<project>/").removeprefix("./")
+        if name not in files or int(m[2]) < 1:
+            return "", ()
+        primary.append(f"{name}: {m[3].strip()}")
+        sites.append((name, int(m[2])))
+    return "\n".join(primary), tuple(sites)
+
+
 def source_sites(clean, files):
     """Only anchor locations that point into the actual source snapshot."""
     sites = []
@@ -565,6 +595,17 @@ def function_ranges(path, lines):
             for n in nodes
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
         ]
+    if Path(path).suffix.lower() not in {
+        ".js",
+        ".jsx",
+        ".cjs",
+        ".mjs",
+        ".ts",
+        ".tsx",
+        ".mts",
+        ".cts",
+    }:
+        return []
     spans = []
     end = 0
     for i, line in enumerate(lines):
@@ -702,8 +743,14 @@ def trial(files: dict[str, bytes], config: Config, expected: int | None) -> Tria
                     "Expected one failing pytest node. Check the exact node ID, install pytest and dependencies, and use the standard short traceback.",
                 )
         else:
-            sites = source_sites(clean, files)
-            sig = diagnostic(clean)
+            sig, sites = (
+                compiler_diagnostic(clean, files)
+                if config.compiler_locations
+                else ("", ())
+            )
+            if not sig:
+                sites = source_sites(clean, files)
+                sig = diagnostic(clean)
         if config.sites is not None and sites != config.sites:
             return Trial(False, result.code, "project source location changed")
         if config.overlay:
@@ -779,6 +826,7 @@ class Reducer:
         keep: list[str],
         reduce_lines: bool,
         shrink_json: bool = False,
+        source_patterns: tuple[str, ...] = (),
     ) -> dict[str, bytes]:
         fixed = {
             p: v
@@ -800,11 +848,21 @@ class Reducer:
 
             reduce_fixtures(self, result, keep)
         if reduce_lines:
+            from .languages import SOURCE_SUFFIXES
+
             for path in sorted(result):
                 if self.tests >= self.max_tests:
                     break
-                if Path(path).suffix.lower() not in SOURCE_SUFFIXES or matches(
-                    path, keep
+                source = (
+                    matches(path, source_patterns)
+                    if source_patterns
+                    else Path(path).suffix.lower() in SOURCE_SUFFIXES
+                )
+                if (
+                    not source
+                    or matches(path, keep)
+                    or Path(path).name in MANIFESTS
+                    or b"\0" in result[path]
                 ):
                     continue
                 original = result[path]

@@ -2,7 +2,7 @@
 
 [По-русски](README.ru.md) · [Test results](TEST_RESULTS.md) · [Security](SECURITY.md) · [Release notes](RELEASE.md)
 
-ReproBridge turns a failing command into a smaller project you can attach to a bug report. It works with Python, JavaScript and TypeScript. You choose the failure. ReproBridge deletes files, code and optionally JSON fields, then reruns the command in a fresh copy to check each edit.
+ReproBridge turns a failing command into a smaller project you can attach to a bug report. Use it with an interpreter, compiler or test runner. You choose the failure. ReproBridge deletes files, code and optionally JSON fields, then reruns the command in a fresh copy to check each edit.
 
 For example, a shopping cart crashes when one item has no price. Which receipt, field or line matters? In the built-in example, eight files shrink to a Python script and this input.
 
@@ -47,6 +47,28 @@ reprobridge verify ../cart-case/reproduction.zip --trust-local
 ```
 
 Here the test expects 597 and gets 199. A missing module, a collection error or a different failing test should stop the reduction. Use a single exact pytest node and the standard short traceback. Custom reporters, plugins and parametrized IDs can interfere. Install any project dependencies yourself.
+
+## Compilers and other languages
+
+Run `reprobridge languages` to list the extension map and command suggestions. The list includes 62 languages and file formats. Recognition is based on filenames. Each suggested tool must be installed separately. The suggestions target simple entry points. For a full build, specify the exact failing command yourself.
+
+Try the [Pawn fixture](examples/pawn-bug) with pawncc on PATH.
+
+```sh
+reprobridge plan --project examples/pawn-bug
+reprobridge capture --project examples/pawn-bug --command "pawncc main.pwn" --match "error 017" --until-stable --trust-local --out ../pawn-case
+reprobridge inspect ../pawn-case/reproduction.zip
+```
+
+The [report](reports/pawn-bug.html) shows the call to ShowTotal that triggers the missing symbol error. Include your project's .inc files or prepare them in the execution environment. For multiple .pwn files, use start to select an entry point. Keep essential include files with `--keep 'include/*'`. The compiler and open.mp SDK are not bundled.
+
+For an unlisted language, pass the command that reproduces the failure and specify UTF-8 source paths. Replace the example tool and patterns with your own.
+
+```sh
+reprobridge capture --project myapp --command "mycompiler main.xyz" --source "*.xyz" --source "lib/*.defs" --require-text "E104" --trust-local
+```
+
+When supplied, the repeated --source patterns replace the default list for line reduction. Whole-file deletion still considers other files. Protect important files with --keep. To try all text files use `--source '*'`. Common manifests are protected. Binary and non-UTF-8 inputs are blocked by default. New cases track project locations in common Pawn, GCC, Clang, javac and Go compiler formats. Other output uses the existing diagnostic matcher. Unstable timestamps, absolute paths and custom formatting may prevent a match. A matching diagnostic cannot guarantee the same underlying cause.
 
 ## Share a case
 

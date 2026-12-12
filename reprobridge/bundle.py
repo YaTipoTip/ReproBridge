@@ -10,17 +10,11 @@ from pathlib import Path
 from .core import ReproError, clean_env, run_process, scan
 from .inputs import META_LIMIT
 from .render import report
+from .languages import languages, suggestions
 
 
 def detect(files):
-    langs = []
-    for label, exts in [
-        ("Python", (".py",)),
-        ("JavaScript", (".js", ".cjs", ".mjs", ".jsx")),
-        ("TypeScript", (".ts", ".tsx", ".mts", ".cts")),
-    ]:
-        if any(k.endswith(exts) for k in files):
-            langs.append(label)
+    langs = languages(files)
     pkg = json.loads(files.get("package.json", b"{}"))
     deps = []
     for key in ("dependencies", "devDependencies", "peerDependencies"):
@@ -66,6 +60,18 @@ def detect(files):
                     else ["node", f]
                 )
                 break
+    if cmd is None:
+        candidates = suggestions(files)
+        if len(candidates) == 1:
+            cmd = candidates[0]
+        elif candidates:
+            main = [
+                command
+                for command in candidates
+                if Path(command[-1]).stem.lower() == "main"
+            ]
+            if len(main) == 1:
+                cmd = main[0]
     return langs, deps, cmd
 
 
@@ -90,10 +96,17 @@ def guard(files, allow):
     found = scan(files)
     names = scan({"paths": "\n".join(files).encode()})
     if (found or names) and not allow:
+        details = []
+        if not names:
+            for hit in found[:3]:
+                if not scan({"path": hit["file"].encode()}):
+                    details.append(f"{ascii(hit['file'])} line {hit['line']}")
+        where = " in " + ", ".join(details) if details else ""
         raise ReproError(
             "Blocked possible secrets: "
             + ", ".join(sorted({x["kind"] for x in found + names}))
-            + ". Review with scan, exclude, or explicitly --allow-secrets."
+            + where
+            + ". Review with scan and omit private files using --exclude."
         )
     return found + names
 

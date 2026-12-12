@@ -74,7 +74,7 @@ def read_case(path: Path):
     if not isinstance(m, dict) or not isinstance(m.get("config"), dict):
         raise ReproError("Invalid manifest")
     c = m["config"]
-    if m.get("version") == "2.0.0" or "project_sha256" in m:
+    if m.get("version") in ("2.0.0", "2.1.0") or "project_sha256" in m:
         if not re.fullmatch("[0-9a-f]{64}", m.get("project_sha256", "")):
             raise ReproError("Invalid project checksum")
     if not all(
@@ -114,6 +114,8 @@ def read_case(path: Path):
         fields.update({"sites", "require_text"})
         if not isinstance(c.get("sites"), list):
             raise ReproError("Missing source locations")
+    if "compiler_locations" in c:
+        fields.add("compiler_locations")
     if "pytest_node" in c:
         fields.add("pytest_node")
     if (

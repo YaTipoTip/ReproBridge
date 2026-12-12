@@ -1,5 +1,11 @@
 # Changes
 
+## 2.1.0
+
+* Select arbitrary UTF-8 sources with repeated --source globs. List file types and suggested commands with languages.
+* Track compiler locations during reduction and replay. Add a tested Pawn example with a local include.
+* Report safe filenames and line numbers for privacy findings without printing the matched content.
+
 ## 2.0.0
 
 * Added demo, interactive start, read-only plan and inspect, and a local diff view.

@@ -1,3 +1,13 @@
+# ReproBridge 2.1.0 verification
+
+[68 Linux tests](reports/unittest-2.1.txt) passed on Python 3.12.16. Integration runs cover Python, Node, TypeScript, Pawn, C, C++, Go 1.24.2, Bash, Perl and a custom UTF-8 fixture. Each new language integration checks the source bytes, reduces a failure and replays the resulting ZIP and standalone script.
+
+[Pawn example](examples/pawn-bug) · [report](reports/pawn-bug.html) · [manifest](reports/pawn-bug.json) · [ZIP](reports/pawn-bug.zip)
+
+Pawn compiler 3.10.10 was built from the pawn-lang/compiler v3.10.10 source tag on Linux. It reported error 017 for ShowTotal at line 8. The reduced case produces that diagnostic at line 3. The project went from two files and 156 bytes to one file and 31 bytes in 32 candidate runs. Both replay methods matched twice. This case needs no open.mp includes. It does not establish compatibility with a full game server.
+
+The other extension mappings are recognition rules. They have not all been tested with installed toolchains. Hosted CI, other operating systems and container runs for 2.1.0 remain pending. The following measurements and the six earlier report sets are retained from 2.0.0.
+
 # ReproBridge 2.0.0 verification
 
 Linux x86_64, Python 3.12.16, Node 24.24.0, npm 11.21.3, TypeScript 5.9.3. See [local test log](reports/unittest.txt). Tests cover source position tracking, branch changes after export, legacy replay and literal output markers. The [same-error fixture](examples/same-error/main.py) retained the input-dependent raise on line 3. In 1.0.0, removing the input selected line 4. Both branches returned the same exit code, exception type and message.

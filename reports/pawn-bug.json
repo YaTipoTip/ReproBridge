@@ -1,0 +1,86 @@
+{
+  "version": "2.1.0",
+  "title": "",
+  "expected": "",
+  "project_sha256": "673773f37b3f31b9f11ca96ad704a4676fe224f3b770b3d520add4984f9fc3c0",
+  "progress": [
+    [
+      6,
+      2,
+      132
+    ],
+    [
+      11,
+      2,
+      95
+    ],
+    [
+      14,
+      2,
+      73
+    ],
+    [
+      17,
+      2,
+      52
+    ],
+    [
+      22,
+      1,
+      31
+    ]
+  ],
+  "before_sizes": {
+    "main.pwn": 135
+  },
+  "languages": [
+    "Pawn"
+  ],
+  "dependencies": [],
+  "host": {
+    "host": "Linux x86_64",
+    "python": "3.12.16",
+    "node": "v24.24.0",
+    "tsc": "Version 5.9.3",
+    "npm": "11.21.3"
+  },
+  "execution": "local",
+  "stats": {
+    "reduction_passes": 3,
+    "input_files": 2,
+    "output_files": 1,
+    "input_bytes": 156,
+    "output_bytes": 31,
+    "candidate_trials": 32,
+    "accepted_trials": 5,
+    "candidate_budget": 60,
+    "protected_edits": 7,
+    "baseline_passes": 2,
+    "final_passes": 2
+  },
+  "rejections": {
+    "failure regex did not match": 19,
+    "project source location changed": 8
+  },
+  "error": "main.pwn: error 017: undefined symbol \"ShowTotal\"",
+  "findings": [],
+  "config": {
+    "command": [
+      "pawncc",
+      "main.pwn"
+    ],
+    "setup": null,
+    "timeout": 20,
+    "setup_timeout": 120,
+    "exit_code": 1,
+    "fingerprint": "e9356644ebd09c1b61be776a52345f4bf4db455b56e487596b560869168a1fcb",
+    "sites": [
+      [
+        "main.pwn",
+        3
+      ]
+    ],
+    "compiler_locations": true,
+    "require_text": ""
+  }
+}
