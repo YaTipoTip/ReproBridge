@@ -85,7 +85,9 @@ class Release(unittest.TestCase):
         self.main.write_text(
             f"from pathlib import Path\np=Path({str(marker)!r})\nx=p.exists()\np.touch()\nraise ValueError(str(x))"
         )
-        r = cli(*self.args, "--trust-local")
+        # The controlled fixture embeds an absolute temporary path; it may
+        # include a Windows user profile. Opt in for this test only.
+        r = cli(*self.args, "--trust-local", "--allow-secrets")
         self.assertIn("Unstable", r.stderr)
         self.assertFalse(self.out.exists())
 

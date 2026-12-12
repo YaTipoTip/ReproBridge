@@ -78,7 +78,14 @@ class Cases(unittest.TestCase):
             with warnings.catch_warnings(), zipfile.ZipFile(self.z, "w") as z:
                 warnings.simplefilter("ignore", UserWarning)
                 z.writestr("project/main.py", "pass")
-                z.writestr(extra, "bad")
+                # ZipInfo normalizes backslashes on Windows at construction time.
+                # Deliberately write the original malicious name in the archive.
+                if isinstance(extra, str):
+                    entry = zipfile.ZipInfo(extra)
+                    entry.filename = entry.orig_filename = extra
+                else:
+                    entry = extra
+                z.writestr(entry, "bad")
             with self.assertRaisesRegex(ReproError, "path|entry"):
                 read_case(self.z)
 

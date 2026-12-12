@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from reprobridge.core import Config, Reducer, ReproError, read_snapshot, scan, trial
+from reprobridge.core import Config, Reducer, ReproError, read_snapshot, scan, trial, signature, node_shim_argv
+from unittest.mock import patch
 
 
 class CoreTests(unittest.TestCase):
@@ -90,6 +91,29 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(set(result), {"run.py", "package.json", "keep.txt"})
         self.assertLessEqual(reducer.tests, 8)
         self.assertEqual(Reducer(self.config(), 7, 0).reduce(files, [], False), files)
+
+    def test_crlf_error_oracle(self):
+        files = {"run.py": b'import sys; sys.stdout.buffer.write(b"ORIGINAL_FAILURE: 42\\r\\n"); sys.exit(7)'}
+        c = Config([sys.executable, "run.py"], r"ORIGINAL_FAILURE: 42$", engine="local")
+        self.assertTrue(trial(files, c, 7).accepted)
+
+    def test_file_uri_signature(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp).resolve() / "space project"
+            error = f"Error: example\n    at {p.as_uri()}/src/main.js:10:2"
+            self.assertEqual(signature(error, p), "Error: example\nat file://<project>/src/main.js")
+
+    def test_node_shim_is_not_a_shell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shim = root / "tsc.cmd"
+            script = root / "node_modules/typescript/bin/tsc"
+            script.parent.mkdir(parents=True)
+            script.touch()
+            node = root / "node.exe"
+            with patch("reprobridge.core.shutil.which", side_effect=[str(shim), str(node)]):
+                self.assertEqual(node_shim_argv(["tsc", "a&b.ts"], {}),
+                                 [str(node), str(script), "a&b.ts"])
 
     def test_invalid_regex(self):
         with self.assertRaises(ReproError):

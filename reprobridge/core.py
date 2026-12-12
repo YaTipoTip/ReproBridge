@@ -289,6 +289,8 @@ def clean_env(home: Path) -> dict[str, str]:
     }
     env.update(
         PYTHONDONTWRITEBYTECODE="1",
+        PYTHONIOENCODING="utf-8",
+        PYTHONUTF8="1",
         npm_config_update_notifier="false",
         HOME=str(home),
         USERPROFILE=str(home),
@@ -307,10 +309,36 @@ def clean_env(home: Path) -> dict[str, str]:
     return env
 
 
+def node_shim_argv(argv: list[str], env: dict[str, str]) -> list[str]:
+    """Use npm's JS entry points rather than passing arguments through cmd.exe."""
+    exe = shutil.which(argv[0], path=env.get("PATH"))
+    if not exe:
+        return argv
+    shim = Path(exe)
+    if shim.suffix.lower() not in (".cmd", ".bat"):
+        return argv
+    entries = {"tsc": ("typescript", "bin", "tsc"),
+               "npm": ("npm", "bin", "npm-cli.js"),
+               "npx": ("npm", "bin", "npx-cli.js")}
+    entry = entries.get(shim.stem.lower())
+    if entry is None:
+        return argv
+    candidates = [shim.parent.joinpath("node_modules", *entry)]
+    if shim.parent.name.lower() == ".bin":
+        candidates.append(shim.parent.parent.joinpath(*entry))
+    script = next((p for p in candidates if p.is_file()), None)
+    node = shutil.which("node.exe", path=env.get("PATH"))
+    if script is None or node is None:
+        raise OSError("Cannot resolve npm command shim without a shell")
+    return [node, str(script), *argv[1:]]
+
+
 def run_process(
     argv: list[str], cwd: Path, env: dict[str, str], timeout: float
 ) -> ProcessResult:
     try:
+        if os.name == "nt":
+            argv = node_shim_argv(argv, env)
         proc = subprocess.Popen(
             argv,
             cwd=cwd,
@@ -350,7 +378,7 @@ def run_process(
         reader.join(1)
     return ProcessResult(
         proc.returncode,
-        data[:MAX_OUTPUT].decode(errors="replace"),
+        data[:MAX_OUTPUT].decode(errors="replace").replace("\r\n", "\n"),
         timed_out,
         len(data) > MAX_OUTPUT or reader.is_alive(),
     )
@@ -361,11 +389,17 @@ def digest(s):
 
 
 def signature(output, project):
-    clean = (
-        re.sub(r"\x1b\[[0-9;]*m", "", output)
-        .replace(str(project), "<project>")
-        .replace("/work/project", "<project>")
-    )
+    clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
+    # Node reports file URLs, while Python and other tools use native paths.
+    # Remove the unique temporary directory in both formats before hashing.
+    variants = [(str(project), "<project>"),
+                (project.as_posix(), "<project>"),
+                ("/work/project", "<project>")]
+    if project.is_absolute():
+        variants.insert(0, (project.as_uri(), "file://<project>"))
+    for old, new in variants:
+        clean = re.sub(re.escape(old), lambda _: new, clean,
+                       flags=re.IGNORECASE if os.name == "nt" else 0)
     lines = [x.strip() for x in clean.splitlines() if x.strip()]
     diagnostics = []
     for x in lines:
@@ -390,7 +424,7 @@ def signature(output, project):
             filename = re.sub(
                 r"^.*[\\/](?:site|dist)-packages[\\/]", "<packages>/", filename
             )
-            diagnostics.append("at " + filename + " " + func)
+            diagnostics.append("at " + filename.replace("\\", "/") + " " + func)
         else:
             frame = re.search(r"(?m)^\s+at (.+?):\d+:\d+\)?$", clean)
             if frame:

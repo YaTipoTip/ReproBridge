@@ -35,11 +35,11 @@ def policy(a):
             raise ReproError("Choose one execution mode")
         return "local"
     if not a.engine and sys.stdin.isatty():
-        if (
-            input("Unrestricted host execution. Type TRUST for reviewed code only: ")
-            == "TRUST"
-        ):
-            return "local"
+        try:
+            if input("Unrestricted host execution. Type TRUST for reviewed code only: ") == "TRUST":
+                return "local"
+        except EOFError:
+            pass  # Non-interactive stdin must never grant implicit trust.
     if not a.engine or not a.image:
         raise ReproError(
             "Use --engine docker|podman --image IMAGE or --trust-local for reviewed projects"
@@ -208,6 +208,10 @@ def bisect(a, files, engine):
 
 
 def main(argv_in=None):
+    # Preserve the caller's encoding but avoid crashes on a legacy Windows console.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     p = argparse.ArgumentParser(
         prog="reprobridge", description="Reduce a repeatable failure in fresh copies."
     )
