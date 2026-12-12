@@ -1,0 +1,55 @@
+{
+  "upstream": "https://github.com/pandas-dev/pandas/issues/50980",
+  "source": "examples/pandas-50980",
+  "original_sha256": {
+    "extra.txt": "61901415bf274ed0c5ce418efc6039a08cb792e116d76d65efc782b3e985bb05",
+    "main.py": "26f566f4c7ac11b6ae0dced8971a74f385a387808511ed2a425b1d8da3227991",
+    "requirements.txt": "50bd36afe0a4a4950f51db01fddfedc5d16814a1664c8a21a02e7c247b481bda"
+  },
+  "capture_seconds": 5.343,
+  "zip_replay": "> Verified twice",
+  "standalone": "Matched twice",
+  "source_unchanged": true,
+  "manifest": {
+    "version": "1.0.0",
+    "languages": [
+      "Python"
+    ],
+    "dependencies": [
+      "pandas==2.2.3",
+      "numpy==2.3.5"
+    ],
+    "host": {
+      "host": "Linux x86_64",
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "tsc": "Version 5.9.3",
+      "npm": "11.21.3"
+    },
+    "execution": "local ",
+    "stats": {
+      "input_files": 3,
+      "output_files": 2,
+      "input_bytes": 244,
+      "output_bytes": 166,
+      "candidate_trials": 14,
+      "accepted_trials": 4,
+      "candidate_budget": 40,
+      "baseline_passes": 3,
+      "final_passes": 3
+    },
+    "error": "TypeError: Invalid comparison between dtype=int64 and str\nKeyError: 'A'\nKeyError: 'A'\nat <packages>/pandas/core/indexes/base.py get_loc",
+    "findings": [],
+    "config": {
+      "command": [
+        "python",
+        "main.py"
+      ],
+      "setup": null,
+      "timeout": 20,
+      "setup_timeout": 120,
+      "exit_code": 1,
+      "fingerprint": "e0021ffe21dbb10fc802a796f38bf5158b7d648923a7d509e8f9e291d7be57bf"
+    }
+  }
+}

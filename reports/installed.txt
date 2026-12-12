@@ -1,0 +1,50 @@
+1.0.0
+Imported installed wheel
+{
+  "host": "Linux x86_64",
+  "python": "3.12.16",
+  "node": "v24.24.0",
+  "tsc": "Version 5.9.3",
+  "npm": "11.21.3",
+  "docker": false,
+  "podman": false
+}
+1 → 1 files   ·   92 → 45 bytes   ·   4 trials
+> Verified twice
+ISSUE.md 911
+LICENSE 1081
+_reprobridge_core.py 23857
+project/main.py 45
+report.html 2745
+reprobridge.json 833
+verify.py 701
+> Verified twice
+Matched twice
+20 → 3 files   ·   3,037 → 358 bytes   ·   32 trials
+> Verified twice
+ISSUE.md 932
+LICENSE 1081
+_reprobridge_core.py 23857
+project/package.json 119
+project/src/format.js 67
+project/src/main.js 172
+report.html 2832
+reprobridge.json 853
+verify.py 701
+> Verified twice
+Matched twice
+4 → 2 files   ·   284 → 161 bytes   ·   7 trials
+> Verified twice
+ISSUE.md 942
+LICENSE 1081
+_reprobridge_core.py 23857
+project/src/main.ts 37
+project/tsconfig.json 124
+report.html 2859
+reprobridge.json 879
+verify.py 701
+> Verified twice
+Matched twice
+Source checksums unchanged
+> Blocked possible secrets: sensitive identifier. Review with scan, exclude, or explicitly --allow-secrets.
+Blocked before export

@@ -1,0 +1,3 @@
+"""ReproBridge: locally verified minimal reproductions."""
+
+__version__ = "1.0.0"

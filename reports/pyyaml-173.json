@@ -1,0 +1,54 @@
+{
+  "upstream": "https://github.com/yaml/pyyaml/issues/173",
+  "source": "examples/pyyaml-173",
+  "original_sha256": {
+    "extra.txt": "61901415bf274ed0c5ce418efc6039a08cb792e116d76d65efc782b3e985bb05",
+    "main.py": "5fb7c1ed74aa90a2387e8de06603b17e3a83d44d2e098f42994801f43839caf9",
+    "requirements.txt": "0969da99a0bc2a1b71ed50584560f4588a37567ac63af3ddbaf3c4617ca5621a"
+  },
+  "capture_seconds": 0.985,
+  "zip_replay": "> Verified twice",
+  "standalone": "Matched twice",
+  "source_unchanged": true,
+  "manifest": {
+    "version": "1.0.0",
+    "languages": [
+      "Python"
+    ],
+    "dependencies": [
+      "PyYAML==6.0.3"
+    ],
+    "host": {
+      "host": "Linux x86_64",
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "tsc": "Version 5.9.3",
+      "npm": "11.21.3"
+    },
+    "execution": "local ",
+    "stats": {
+      "input_files": 3,
+      "output_files": 2,
+      "input_bytes": 214,
+      "output_bytes": 145,
+      "candidate_trials": 14,
+      "accepted_trials": 4,
+      "candidate_budget": 40,
+      "baseline_passes": 3,
+      "final_passes": 3
+    },
+    "error": "AssertionError: PyYAML #173: scientific notation resolved to string\nat <project>/main.py <module>",
+    "findings": [],
+    "config": {
+      "command": [
+        "python",
+        "main.py"
+      ],
+      "setup": null,
+      "timeout": 20,
+      "setup_timeout": 120,
+      "exit_code": 1,
+      "fingerprint": "56358b75303cdff84fd00e541c45a139d2e9c17b5a11b5bf05f1d8d260b07a7d"
+    }
+  }
+}

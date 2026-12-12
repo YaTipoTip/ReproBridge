@@ -1,0 +1,55 @@
+{
+  "upstream": null,
+  "source": "examples/ts-bug",
+  "original_sha256": {
+    "README.md": "b20d5da60365c2a776eb396ecf365536e9fedafa3c544ed3aeb214a880119463",
+    "src/main.ts": "cd6b1f9dc055665094f9985235f6c2691d101f1788689753216436590af8eeb2",
+    "src/unrelated.ts": "26e71a75c2aaccea9a603fd0acb72cda9c97e98dab5d515f06f95484d9e7fc0c",
+    "tsconfig.json": "1dfca572b3d890a354304c18e22b027a7a7fc6f69072febc3afe6fc011e60916"
+  },
+  "capture_seconds": 6.132,
+  "zip_replay": "> Verified twice",
+  "standalone": "Matched twice",
+  "source_unchanged": true,
+  "manifest": {
+    "version": "1.0.0",
+    "languages": [
+      "TypeScript"
+    ],
+    "dependencies": [],
+    "host": {
+      "host": "Linux x86_64",
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "tsc": "Version 5.9.3",
+      "npm": "11.21.3"
+    },
+    "execution": "local ",
+    "stats": {
+      "input_files": 4,
+      "output_files": 2,
+      "input_bytes": 284,
+      "output_bytes": 161,
+      "candidate_trials": 7,
+      "accepted_trials": 3,
+      "candidate_budget": 40,
+      "baseline_passes": 3,
+      "final_passes": 3
+    },
+    "error": "src/main.ts: error TS2322: Type 'string' is not assignable to type 'number'.",
+    "findings": [],
+    "config": {
+      "command": [
+        "tsc",
+        "--pretty",
+        "false",
+        "--noEmit"
+      ],
+      "setup": null,
+      "timeout": 20,
+      "setup_timeout": 120,
+      "exit_code": 2,
+      "fingerprint": "5b7dc22fa85d4c479b2e1f24eba7bee3aad2da138ba424c51799ae256106b05a"
+    }
+  }
+}

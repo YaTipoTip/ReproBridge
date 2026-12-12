@@ -1,0 +1,365 @@
+"""Command entry point. Execution policy is always selected by the caller."""
+
+import argparse
+import json
+import shlex
+import shutil
+import sys
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+
+from . import __version__
+from .inputs import read_case
+from .bundle import archive, detect, guard, payload, summary, versions
+from .core import (
+    Config,
+    Reducer,
+    ReproError,
+    digest,
+    materialize,
+    read_snapshot,
+    scan,
+    trial,
+)
+
+
+def log(msg):
+    msg = str(msg).replace("\033", "?")
+    print(("\033[36m›\033[0m " if sys.stderr.isatty() else "> ") + msg, file=sys.stderr)
+
+
+def policy(a):
+    if a.trust_local:
+        if a.engine:
+            raise ReproError("Choose one execution mode")
+        return "local"
+    if not a.engine and sys.stdin.isatty():
+        if (
+            input("Unrestricted host execution. Type TRUST for reviewed code only: ")
+            == "TRUST"
+        ):
+            return "local"
+    if not a.engine or not a.image:
+        raise ReproError(
+            "Use --engine docker|podman --image IMAGE or --trust-local for reviewed projects"
+        )
+    return a.engine
+
+
+def checked(files, c, count):
+    for i in range(count):
+        r = trial(files, c, c.exit_code)
+        if not r.accepted:
+            raise ReproError(
+                f"Unstable or different failure on check {i + 1}: {r.reason}"
+            )
+
+
+def destination(path, root):
+    dest = Path(path).absolute()
+    if ".." in Path(path).parts:
+        dest = dest.parent.resolve() / dest.name
+    if dest.exists() or dest.is_symlink() or dest.resolve().is_relative_to(root):
+        raise ReproError("Choose a new output outside the source")
+    return dest
+
+
+def capture(a, root, files, engine):
+    out = destination(a.out or root.with_name(root.name + "-repro"), root)
+    langs, deps, auto = detect(files)
+    cmd = shlex.split(a.command) if a.command else auto
+    setup = shlex.split(a.setup) if a.setup else None
+    if not cmd:
+        raise ReproError("No entry point. Supply --command.")
+    if any(Path(x).is_absolute() for x in cmd[1:] + (setup or [])[1:]):
+        raise ReproError("Use relative arguments")
+    guard({"argv": json.dumps([cmd, setup, deps]).encode()}, a.allow_secrets)
+    c = Config(
+        cmd, a.match, setup, a.timeout, a.setup_timeout, a.exit_code, engine, a.image
+    )
+    log(
+        f"{', '.join(langs)} · {len(deps)} dependencies · {engine} · {len(files)} files"
+    )
+    first = trial(files, c, c.exit_code)
+    if not first.accepted:
+        if first.code == 0 and trial(files, c, c.exit_code).accepted:
+            raise ReproError("Unstable baseline: success followed by failure")
+        raise ReproError("Baseline failed: " + first.reason)
+    if not a.match_explicit and any(
+        x in first.signature
+        for x in (
+            "ModuleNotFoundError:",
+            "ERR_MODULE_NOT_FOUND",
+            "Cannot find module",
+            "can't open file",
+            "ENOENT",
+            "Missing script:",
+            "error TS2307",
+            "error TS6053",
+            "error TS18003",
+            "command not found",
+        )
+    ):
+        raise ReproError(
+            "Possible missing dependency or entry point. Prepare environment or explicitly target with --match."
+        )
+    c = replace(c, exit_code=first.code, fingerprint=digest(first.signature))
+    checked(files, c, a.verify - 1)
+    log(f"Baseline ×{a.verify} · exit {first.code} · {c.fingerprint[:12]}")
+    reducer = Reducer(c, c.exit_code, a.max_tests, log)
+    result = reducer.reduce(files, a.keep, not a.files_only)
+    if not result:
+        raise ReproError("No project files required; check command")
+    checked(result, c, a.verify)
+    stats = dict(
+        input_files=len(files),
+        output_files=len(result),
+        input_bytes=sum(map(len, files.values())),
+        output_bytes=sum(map(len, result.values())),
+        candidate_trials=reducer.tests,
+        accepted_trials=reducer.accepted,
+        candidate_budget=a.max_tests,
+        baseline_passes=a.verify,
+        final_passes=a.verify,
+    )
+    error = first.signature[:1600]
+    if scan({"diagnostic": first.signature.encode()}):
+        error = "[credential-like diagnostic omitted]"
+    m = dict(
+        version=__version__,
+        languages=langs,
+        dependencies=deps,
+        host=versions(),
+        execution=engine + " " + a.image,
+        stats=stats,
+        error=error,
+        findings=guard(result, a.allow_secrets),
+        config=dict(
+            command=cmd,
+            setup=setup,
+            timeout=a.timeout,
+            setup_timeout=a.setup_timeout,
+            exit_code=c.exit_code,
+            fingerprint=c.fingerprint,
+        ),
+    )
+    data = payload(m, result, a.allow_secrets)
+    if a.preview:
+        for k in sorted(data):
+            print(k, len(data[k]))
+        print(data["ISSUE.md"].decode())
+    else:
+        for k in sorted(result)[:25]:
+            log(f"{k} · {len(result[k])} B")
+    if not a.preview:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=out.parent) as stage:
+            tmp = Path(stage) / "bundle"
+            materialize(data, tmp)
+            archive(tmp / "reproduction.zip", data)
+            tmp.rename(out)
+        log(out)
+    print(summary(m))
+
+
+def bisect(a, files, engine):
+    if engine != "local":
+        raise ReproError("Offline dependency overlays require --trust-local")
+    paths = [Path(x).resolve() for x in a.versions]
+    if len(paths) < 2 or any(not x.is_dir() for x in paths):
+        raise ReproError(
+            "Provide at least two prepared version directories, oldest first"
+        )
+    c = Config(shlex.split(a.command), a.match, timeout=a.timeout, engine=engine)
+    budget = a.max_checks
+
+    def probe(i, ref=None):
+        nonlocal budget
+        if budget < 1:
+            raise ReproError("Version budget exhausted; boundary unresolved")
+        budget -= 1
+        cfg = replace(c, overlay=str(paths[i]))
+        runs = [trial(files, cfg, None) for _ in range(2)]
+        if all(x.code == 0 and x.reason.startswith("command succeeded") for x in runs):
+            log(paths[i].name + " clean")
+            return None
+        sig = (runs[0].code, runs[0].signature)
+        if not all(x.accepted and (x.code, x.signature) == sig for x in runs) or (
+            ref and sig != ref
+        ):
+            raise ReproError("Unstable or unrelated failure at " + paths[i].name)
+        log(paths[i].name + " matched")
+        return sig
+
+    lo, hi = 0, len(paths) - 1
+    if probe(lo):
+        raise ReproError("Oldest must pass")
+    target = probe(hi)
+    if not target:
+        raise ReproError("Newest must fail")
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if probe(mid, target):
+            hi = mid
+        else:
+            lo = mid
+    print("First failing candidate:", paths[hi].name, "after", paths[lo].name)
+
+
+def main(argv_in=None):
+    p = argparse.ArgumentParser(
+        prog="reprobridge", description="Reduce a repeatable failure in fresh copies."
+    )
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="action", required=True)
+    sub.add_parser("doctor", help="Host tools and isolation engines")
+    for name in ("capture", "reduce", "verify", "export", "bisect", "scan"):
+        b = sub.add_parser(
+            name,
+            help={
+                "capture": "Capture, minimize, verify and package",
+                "reduce": "Run the same pipeline with a trial budget",
+                "verify": "Replay a bundle directory or ZIP",
+                "export": "Recheck and zip a bundle",
+                "scan": "Inspect without execution",
+                "bisect": "Find first failing offline dependency overlay",
+            }[name],
+        )
+        if name in ("verify", "export"):
+            b.add_argument("bundle", type=Path)
+        else:
+            b.add_argument("--project", type=Path, default=Path.cwd())
+            b.add_argument("--exclude", action="append", default=[])
+        if name == "scan":
+            continue
+        b.add_argument("--engine", choices=["docker", "podman"])
+        b.add_argument("--image", default="")
+        b.add_argument(
+            "--trust-local",
+            action="store_true",
+            help="Allow unrestricted host execution",
+        )
+        b.add_argument(
+            "--allow-secrets",
+            action="store_true",
+            help="Accept possible disclosure in plaintext",
+        )
+        if name in ("capture", "reduce", "export"):
+            b.add_argument("--out")
+            b.add_argument(
+                "--preview",
+                action="store_true",
+                help="Run checks and list export contents without writing files",
+            )
+        if name in ("verify", "export"):
+            continue
+        b.add_argument("--command", required=name == "bisect")
+        b.add_argument(
+            "--match", help="Additional failure regex, use trusted expressions"
+        )
+        b.add_argument("--timeout", type=float, default=20)
+        if name == "bisect":
+            b.add_argument("--versions", nargs="+", required=True)
+            b.add_argument("--max-checks", type=int, default=8)
+            continue
+        b.add_argument("--setup")
+        b.add_argument("--setup-timeout", type=float, default=120)
+        b.add_argument("--exit-code", type=int)
+        b.add_argument("--keep", action="append", default=[])
+        b.add_argument("--verify", type=int, default=2)
+        b.add_argument("--max-tests", type=int, default=60)
+        b.add_argument("--files-only", action="store_true")
+        b.add_argument("--reduce-lines", action="store_true", help=argparse.SUPPRESS)
+    a = p.parse_args(argv_in)
+    try:
+        if a.action == "doctor":
+            print(
+                json.dumps(
+                    versions()
+                    | {x: bool(shutil.which(x)) for x in ["docker", "podman"]},
+                    indent=2,
+                )
+            )
+            return 0
+        if a.action in ("verify", "export"):
+            files, m = read_case(a.bundle)
+            root = a.bundle.resolve()
+            guard(
+                files | {"/manifest": json.dumps(m, ensure_ascii=False).encode()},
+                a.allow_secrets,
+            )
+            c = Config(**m["config"], engine=policy(a), image=a.image, match="(?s).+")
+            if not c.fingerprint or not isinstance(c.exit_code, int) or c.overlay:
+                raise ReproError("Invalid fingerprint or configuration")
+            checked(files, c, 2)
+            if a.action == "export":
+                m["execution"] = c.engine + " " + c.image
+                m["host"] = versions()
+                m["findings"] = guard(files, a.allow_secrets)
+                m["stats"].update(
+                    output_files=len(files),
+                    output_bytes=sum(map(len, files.values())),
+                    final_passes=2,
+                )
+                data = payload(m, files, a.allow_secrets)
+                for k in sorted(data):
+                    print(k, len(data[k]))
+                if not a.preview:
+                    archive(
+                        destination(
+                            a.out or root.with_name(root.name + "-reviewed.zip"), root
+                        ),
+                        data,
+                    )
+            log("Verified twice")
+            return 0
+        root = a.project.resolve()
+        snap = read_snapshot(a.project, a.exclude)
+        if a.action == "scan":
+            hits = []
+            for path, content in snap.files.items():
+                if len(hits) >= 100:
+                    break
+                label = "[sensitive path]" if scan({"name": path.encode()}) else path
+                if label != path:
+                    hits.append({"file": label, "kind": "sensitive path", "line": 1})
+                hits.extend(scan({label: content})[: 100 - len(hits)])
+            for h in hits:
+                print(json.dumps(h))
+            print(
+                f"{len(snap.files)} files; {len(snap.skipped)} skipped; {len(hits)} findings"
+            )
+            return int(bool(hits))
+        guard(snap.files, a.allow_secrets)
+        engine = policy(a)
+        a.match_explicit = a.match is not None
+        if a.match is None:
+            a.match = "(?s).+"
+        if a.action == "bisect":
+            if not 2 <= a.max_checks <= 100:
+                raise ReproError("Use 2..100 checks")
+            bisect(a, snap.files, engine)
+        else:
+            if not 0 <= a.max_tests <= 1000 or not 2 <= a.verify <= 10:
+                raise ReproError("Use 0..1000 trials and 2..10 repetitions")
+            capture(a, root, snap.files, engine)
+        return 0
+    except (
+        ReproError,
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        IndexError,
+        OverflowError,
+        RecursionError,
+        EOFError,
+    ) as e:
+        log(
+            e
+            if isinstance(e, ReproError)
+            else f"Invalid input or filesystem error ({type(e).__name__})"
+        )
+        return 1 if a.action == "verify" else 2

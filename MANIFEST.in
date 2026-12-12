@@ -1,0 +1,5 @@
+include *.md LICENSE
+graft examples
+graft tests
+global-exclude *.py[cod]
+prune examples/python-bug-repro

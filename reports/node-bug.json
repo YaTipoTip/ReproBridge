@@ -1,0 +1,69 @@
+{
+  "upstream": null,
+  "source": "examples/node-bug",
+  "original_sha256": {
+    "README.md": "a565afd64767407c9d007c514b074ca5e5cc9203c5af2e15e50db0d473eaa56c",
+    "assets/mock1.txt": "2f552fb0b9ed7e2a5d53cbbda41c26a90caab9599d835eedd8fb32ae4e6665cb",
+    "assets/mock2.txt": "d8cdf63e6f36080e4951a73c0ff2a7f4cba3d98133a116ddafed38e86df14386",
+    "assets/mock3.txt": "af9a52c7fb331eb506a5d72528479cbd06ab9c86953d9d80779cbb25268b9907",
+    "assets/mock4.txt": "25c761fc456d222a25bb6f468739b4681981c10c7cb4d65067f411eb72ca82ac",
+    "package.json": "fdbe85da54a7742374a76947e614836841a0dce98aef4915a5a6129a4ba2bee7",
+    "src/format.js": "1d4610b00597f89c3a90f81f94182aaa31d53469ddae1b5f74f4728bfb200190",
+    "src/main.js": "2bbbd18c005c272736344f69a297bdc2fdfe4f5a6a8e7988ff3c8e4bc42237f8",
+    "src/unused1.js": "44cea35d6cce446f53ccfbac86061281eb43cbd2adf1511aff68807d4d0e79f3",
+    "src/unused10.js": "d848b47b753996a1fbaf34870a36891632343f5b5ebdb9874edefe403f6e85b2",
+    "src/unused11.js": "1120de462941b1de0f61a544125a54eff34a2122d59a2c747ae1eff060cb4f35",
+    "src/unused12.js": "7e594bfa848e3f5283293cbe0194cdecbd87f5c82b37ffe9079afc1ddd83291c",
+    "src/unused2.js": "996c9710c48ef0144f4ccd30a614bd529075015fb3744318528e415f57a38f81",
+    "src/unused3.js": "c2476cacdf9e17e6f7143dc3816ed30c5de6481ad8e2091997bd6db0711b002e",
+    "src/unused4.js": "7261bf768f421749dfd9d1290f6e19234dcbde852f02463514c30296dabc7b1a",
+    "src/unused5.js": "9ad6df0a123699a1cae62bcd781dc79af1121f8dfea70788329c9858cec37f9b",
+    "src/unused6.js": "0cd4fc703be533ba610c2179f799403bc2162ec0f648fba603554f31c765c01c",
+    "src/unused7.js": "4e660d8d75de7f31af47665611cb1f30228f2315ac2c5c5074c7967436fe36db",
+    "src/unused8.js": "92f68cb456442e2d06496b09b31e83e6d1a6d7577b7c68d319f9b2711eb5521c",
+    "src/unused9.js": "da1ef65de2c6e9c0e38c5ca4da2124c16610d13c0d1de44fe7aa82068c54fe38"
+  },
+  "capture_seconds": 6.852,
+  "zip_replay": "> Verified twice",
+  "standalone": "Matched twice",
+  "source_unchanged": true,
+  "manifest": {
+    "version": "1.0.0",
+    "languages": [
+      "JavaScript"
+    ],
+    "dependencies": [],
+    "host": {
+      "host": "Linux x86_64",
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "tsc": "Version 5.9.3",
+      "npm": "11.21.3"
+    },
+    "execution": "local ",
+    "stats": {
+      "input_files": 20,
+      "output_files": 3,
+      "input_bytes": 3037,
+      "output_bytes": 358,
+      "candidate_trials": 32,
+      "accepted_trials": 9,
+      "candidate_budget": 40,
+      "baseline_passes": 3,
+      "final_passes": 3
+    },
+    "error": "Error: RB-DECIMAL-001: expected 12.50, received 12\nat file://<project>/src/main.js",
+    "findings": [],
+    "config": {
+      "command": [
+        "npm",
+        "start"
+      ],
+      "setup": null,
+      "timeout": 20,
+      "setup_timeout": 120,
+      "exit_code": 1,
+      "fingerprint": "414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484"
+    }
+  }
+}

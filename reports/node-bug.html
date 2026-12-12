@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>ReproBridge • Case report</title>
+<style>body{background:#101920;color:#e7f3fa;font:16px/1.55 system-ui;margin:5vh auto;padding:0 5%;max-width:960px}b,small{color:#62e5be;letter-spacing:.13em}h1{font-size:clamp(24px,4vw,42px);line-height:1.2}section,pre{border-radius:14px;padding:20px;background:#1a2a35;overflow-wrap:anywhere;white-space:pre-wrap}pre{font-size:14px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}h2{font-size:18px;margin-top:28px}summary{cursor:pointer;color:#62e5be}details{margin:25px 0}</style>
+<b>REPROBRIDGE / 1.0.0</b><h1>JavaScript failure</h1>
+<article><section><small>FILES</small><br>20 → 3</section><section><small>BYTES</small><br>3,037 → 358</section><section><small>VERIFIED</small><br>3 baseline · 3 final</section></article>
+<h2>Diagnostic · exit 1</h2><pre>Error: RB-DECIMAL-001: expected 12.50, received 12
+at file://&lt;project&gt;/src/main.js</pre>
+9 accepted / 32 attempts · local 
+<h2>Remaining files</h2><pre>package.json   119 B
+src/
+    format.js   67 B
+    main.js   172 B</pre><h2>Privacy review</h2><pre>No pattern hits. Review all files manually.</pre><h2>Replay</h2>Review project/, reprobridge.json and verify.py. Install pinned dependencies in an isolated environment. From the extracted folder run python -I verify.py --trust-local ONLY for reviewed code, or use the installed reprobridge verify . --engine docker --image IMAGE with a prepared image.
+<details open><summary>GitHub Issue · select and copy</summary><pre>## Reproduction · JavaScript
+
+Observed (exit 1)
+
+    Error: RB-DECIMAL-001: expected 12.50, received 12
+    at file://&lt;project&gt;/src/main.js
+
+Expected behaviour: [describe the intended result]
+
+### Steps
+
+Review project/, reprobridge.json and verify.py. Install pinned dependencies in an isolated environment. From the extracted folder run python -I verify.py --trust-local ONLY for reviewed code, or use the installed reprobridge verify . --engine docker --image IMAGE with a prepared image.
+
+    Command argv: [&quot;npm&quot;, &quot;start&quot;]
+    Setup argv: null
+    Host tools: {&quot;host&quot;: &quot;Linux x86_64&quot;, &quot;python&quot;: &quot;3.12.16&quot;, &quot;node&quot;: &quot;v24.24.0&quot;, &quot;tsc&quot;: &quot;Version 5.9.3&quot;, &quot;npm&quot;: &quot;11.21.3&quot;}
+    Execution: local 
+    Declared dependencies: none detected
+    20 → 3 files   ·   3,037 → 358 bytes   ·   32 trials
+    Baseline matches: 3. Final matches: 3.
+    Diagnostic SHA-256: 414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484
+</pre></details></html>

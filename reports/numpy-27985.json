@@ -1,0 +1,54 @@
+{
+  "upstream": "https://github.com/numpy/numpy/issues/27985",
+  "source": "examples/numpy-27985",
+  "original_sha256": {
+    "compare.py": "b8fe369545c167be93fbb6e7cacb18845d6d80870187e5bda935dec9b8fb0b64",
+    "main.py": "eac7e4ad79af77a6aa39624fc796ec1bdb9517c7d456abd09270dfa506abc14e",
+    "requirements.txt": "7bd6b8946940b79948c548c8048e545684b91c8edc9444d8dfc0c8f76a97c0a7"
+  },
+  "capture_seconds": 3.271,
+  "zip_replay": "> Verified twice",
+  "standalone": "Matched twice",
+  "source_unchanged": true,
+  "manifest": {
+    "version": "1.0.0",
+    "languages": [
+      "Python"
+    ],
+    "dependencies": [
+      "numpy==2.3.5"
+    ],
+    "host": {
+      "host": "Linux x86_64",
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "tsc": "Version 5.9.3",
+      "npm": "11.21.3"
+    },
+    "execution": "local ",
+    "stats": {
+      "input_files": 3,
+      "output_files": 2,
+      "input_bytes": 503,
+      "output_bytes": 242,
+      "candidate_trials": 32,
+      "accepted_trials": 5,
+      "candidate_budget": 40,
+      "baseline_passes": 3,
+      "final_passes": 3
+    },
+    "error": "AssertionError: arange returned [0] instead of [0, -9007199254740993]\nat <project>/main.py <module>",
+    "findings": [],
+    "config": {
+      "command": [
+        "python",
+        "main.py"
+      ],
+      "setup": null,
+      "timeout": 20,
+      "setup_timeout": 120,
+      "exit_code": 1,
+      "fingerprint": "7c35cd6cc3983a063722a3a66256e3c02ea5e5551a7945f128e9cda05c01eb63"
+    }
+  }
+}

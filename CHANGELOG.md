@@ -1,0 +1,19 @@
+# Changes
+
+## 1.0.0
+
+* Read and recheck ZIP bundles directly, reject unsafe names and validate manifest execution fields.
+* Expand privacy screening to email, personal paths, session data and opaque files. List the export and issue text during capture preview.
+* Include the MIT notice in standalone bundles, protect Markdown diagnostics and add repeatable measurements for three upstream cases.
+* Stricter path and input checks can reject older bundles. Recapture from the reviewed source if necessary.
+
+## 0.2.0 — development snapshot
+
+* Added Python, function deletion, auto detection, diagnostic fingerprints and offline version search.
+* Added opt-in local execution, Docker and Podman command construction, ZIP export, HTML reports and issue drafts.
+* Changed CLI defaults. Line reduction is enabled. Verification requires at least two runs. Old manifests need recapture, and local runs require explicit trust.
+* Added public regression fixtures and package validation.
+
+## 0.1.0 — supplied baseline
+
+JavaScript and TypeScript file and line reduction, user regex, secret scanning and standalone verification.

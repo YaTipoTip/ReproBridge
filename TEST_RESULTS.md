@@ -1,0 +1,30 @@
+# ReproBridge 1.0.0 verification
+
+Linux x86_64, Python 3.12.16, Node 24.24.0, npm 11.21.3, TypeScript 5.9.3. The [unittest log](reports/unittest.txt) records 33 passes, zero skips. The initial 0.2.0 suite had 21 passes and one skip before adding the existing TypeScript installation to PATH.
+
+## Six local captures
+
+Each row covers a small fixture. Counts and sizes cover project files including manifests, excluding packaging overhead. Wall time covers capture, reduction, validation and writing the bundle. Separate replay time is excluded. Each original and reduced case matched three times each. Each ZIP matched twice with the CLI, and each standalone verifier matched twice. Original file SHA-256 maps were unchanged. Each candidate was tried once, with a 40-candidate ceiling.
+
+| Case | Files | Bytes | Seconds | Candidates |
+|---|---:|---:|---:|---:|
+| [pandas 2.2.3, NumPy 2.3.5](reports/pandas-50980.json) | 3 → 2 | 244 → 166 | 5.343 | 14 |
+| [PyYAML 6.0.3](reports/pyyaml-173.json) | 3 → 2 | 214 → 145 | 0.985 | 14 |
+| [NumPy 2.3.5](reports/numpy-27985.json) | 3 → 2 | 503 → 242 | 3.271 | 32 |
+| [Python](reports/python-bug.json) | 1 → 1 | 92 → 45 | 0.557 | 4 |
+| [Node](reports/node-bug.json) | 20 → 3 | 3037 → 358 | 6.852 | 32 |
+| [TypeScript](reports/ts-bug.json) | 4 → 2 | 284 → 161 | 6.132 | 7 |
+
+## What the upstream examples establish
+
+* [pandas #50980](https://github.com/pandas-dev/pandas/issues/50980) · [source](examples/pandas-50980) · [result](reports/pandas-50980.zip). The type mismatch in a group comparison leads to a second failure while looking up the grouping column. Both TypeError and KeyError survived.
+* [PyYAML #173](https://github.com/yaml/pyyaml/issues/173) · [source](examples/pyyaml-173) · [result](reports/pyyaml-173.zip). The loader returns a string for 1e+10. A local assertion turns the disputed numeric interpretation into a failure.
+* [NumPy #27985](https://github.com/numpy/numpy/issues/27985) · [source](examples/numpy-27985) · [result](reports/numpy-27985.zip). With a negative stride beyond 53 bits, arange produced one integer where Python range produced two. An assertion captures the discrepancy. The upstream report used NumPy 2.2.0.
+
+These are adaptations of reported symptoms, with deliberately removable code and files. They do not measure reduction of full upstream repositories or demonstrate the status of the latest versions. See scripts/demos.py and CONTRIBUTING.md for regeneration. Run from a clean checkout.
+
+## Further checks
+
+The [offline bisect](reports/bisect.txt) used packaging 21.3, 22.0 and 23.2 with the legacy version string from examples/version-check. Two runs per overlay located 22.0 as the first rejecting candidate in this set. Tests also exercise budget exhaustion, a changing exception, timeout, excessive output, privacy controls, malformed archives, failure identity and source preservation.
+
+No hosted Actions runs, macOS, Windows, Docker or Podman runtime checks were performed here. Tests of engine arguments and error handling leave isolation and resource enforcement unverified.
