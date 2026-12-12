@@ -68,6 +68,6 @@ test_start_requires_trust (test_v2.Workflows.test_start_requires_trust) ... ok
 test_wrong_node (test_v2.Workflows.test_wrong_node) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 34.379s
+Ran 68 tests in 35.168s
 
 OK

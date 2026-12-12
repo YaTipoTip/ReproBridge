@@ -661,7 +661,9 @@ def container_args(config, project, name):
         config.image,
         "-ec",
     ]
-    script = "mkdir /work/project && cd /work/project && cp -R /input/. . || exit 125; "
+    # Merge streams before the engine transports them over separate channels.
+    # Otherwise stdout can be inserted into an exception written to stderr.
+    script = "exec 2>&1; mkdir /work/project && cd /work/project && cp -R /input/. . || exit 125; "
     if config.setup:
         import shlex
 

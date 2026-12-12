@@ -45,6 +45,7 @@ class Release(unittest.TestCase):
                 ["python", "main.py"], ".", engine=engine, image="python:3.12-slim"
             )
             args = container_args(cfg, self.src, "case")
+            self.assertTrue(args[args.index("-ec") + 1].startswith("exec 2>&1; "))
             for option in [
                 "--network=none",
                 "--pull=never",
