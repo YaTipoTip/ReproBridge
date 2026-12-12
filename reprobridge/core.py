@@ -392,13 +392,36 @@ def signature(output, project):
     clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
     # Node reports file URLs, while Python and other tools use native paths.
     # Remove the unique temporary directory in both formats before hashing.
-    variants = [(str(project), "<project>"),
-                (project.as_posix(), "<project>"),
-                ("/work/project", "<project>")]
-    if project.is_absolute():
-        variants.insert(0, (project.as_uri(), "file://<project>"))
-    for old, new in variants:
-        clean = re.sub(re.escape(old), lambda _: new, clean,
+    # Windows tools may report the resolved long path instead of an 8.3
+    # short path supplied by TEMP. Resolve aliases, but preserve the actual
+    # relative throw site and error text.
+    roots = [project]
+    try:
+        resolved = project.resolve()
+        if resolved != project or str(resolved) != str(project):
+            roots.append(resolved)
+    except (OSError, RuntimeError):
+        pass
+    variants = []
+    for root in roots:
+        if root.is_absolute():
+            variants.append((root.as_uri(), "file://<project>"))
+        variants.extend(((str(root), "<project>"),
+                         (root.as_posix(), "<project>")))
+    variants.append(("/work/project", "<project>"))
+    for old, new in sorted(set(variants), key=lambda pair: -len(pair[0])):
+        clean = re.sub(re.escape(old) + r"(?=[/\\]|[\s:'\")]|$)",
+                       lambda _: new, clean,
+                       flags=re.IGNORECASE if os.name == "nt" else 0)
+    # Node's file URL escaping and Windows realpath can still differ from
+    # pathlib. Match only this trial's exact random temporary directory,
+    # never a generic project path or an arbitrary external file.
+    if project.name == "project" and re.fullmatch(
+        r"reprobridge-[a-z0-9_]{8}", project.parent.name
+    ):
+        suffix = re.escape(project.parent.name) + r"/project(?=/)"
+        clean = re.sub(r"file://[^\s<>\"']*?/" + suffix,
+                       "file://<project>", clean,
                        flags=re.IGNORECASE if os.name == "nt" else 0)
     lines = [x.strip() for x in clean.splitlines() if x.strip()]
     diagnostics = []
@@ -512,7 +535,7 @@ def trial(files: dict[str, bytes], config: Config, expected: int | None) -> Tria
     if config.engine not in ("local", "podman", "docker"):
         raise ReproError("Select a container or explicitly trust local execution")
     with tempfile.TemporaryDirectory(prefix="reprobridge-") as tmp:
-        base = Path(tmp)
+        base = Path(tmp).resolve()
         project = base / "project"
         materialize(files, project)
         env = clean_env(base / "home")

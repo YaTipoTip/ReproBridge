@@ -103,6 +103,34 @@ class CoreTests(unittest.TestCase):
             error = f"Error: example\n    at {p.as_uri()}/src/main.js:10:2"
             self.assertEqual(signature(error, p), "Error: example\nat file://<project>/src/main.js")
 
+    def test_node_file_uri_temp_alias(self):
+        # Simulate Node reporting a canonical/long Windows path instead of
+        # the spelling of the temp directory that Python received.
+        a = Path("/short/reprobridge-abcdefgh/project")
+        b = Path("/short/reprobridge-ijklmnop/project")
+
+        def error(root, name="main.js", message="example"):
+            return (f"Error: {message}\n"
+                    f"    at file:///C:/Long%20Temp/{root.parent.name}/project/src/{name}:10:2")
+
+        self.assertEqual(signature(error(a), a), signature(error(b), b))
+        self.assertNotEqual(signature(error(a), a), signature(error(b, "other.js"), b))
+        self.assertNotEqual(signature(error(a), a), signature(error(b, message="changed"), b))
+        unrelated = "Error: example\n    at file:///C:/external/project/src/main.js:10:2"
+        self.assertNotEqual(signature(error(a), a), signature(unrelated, a))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX filesystem")
+    def test_file_uri_resolved_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            actual = root / "real project"
+            actual.mkdir()
+            alias = root / "alias"
+            alias.symlink_to(actual, target_is_directory=True)
+            error = f"Error: example\n    at {actual.as_uri()}/src/main.js:10:2"
+            self.assertEqual(signature(error, alias),
+                             "Error: example\nat file://<project>/src/main.js")
+
     def test_node_shim_is_not_a_shell(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
