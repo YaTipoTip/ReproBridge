@@ -397,6 +397,9 @@ def signature(output, project):
     # relative throw site and error text.
     roots = [project]
     try:
+        if project.is_symlink():
+            target = project.parent / project.readlink()
+            roots.append(target)
         resolved = project.resolve()
         if resolved != project or str(resolved) != str(project):
             roots.append(resolved)
