@@ -1,0 +1,28 @@
+name: Publish ReproBridge v2.0.0
+on:
+  push:
+    branches: [publish-v2.0.0]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: github.repository == 'YaTipoTip/ReproBridge'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check approved commit, verify assets and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 15f6e9ce9f2ec97f74c59a7513cb1ba98b27b94a
+        run: |
+          set -euo pipefail
+          test "$(gh run view 48979978889 --json headSha,conclusion --jq '.headSha + " " + .conclusion')" = "$TARGET success"
+          echo "ea02e4baeeac8bb409ef8f3eaea455f31eaef6aee03db87d69d91b2d2a232725  ReproBridge_2.0.0_RELEASE.zip" | sha256sum -c -
+          unzip -j ReproBridge_2.0.0_RELEASE.zip 'ReproBridge/dist/*' -d dist
+          sha256sum -c reports/SHA256SUMS --quiet
+          sha256sum ReproBridge_2.0.0_RELEASE.zip > SHA256SUMS
+          (cd dist && sha256sum *) >> SHA256SUMS
+          gh release create v2.0.0 --target "$TARGET" --title "ReproBridge 2.0.0" --notes-file RELEASE.md ReproBridge_2.0.0_RELEASE.zip dist/*.whl dist/*.tar.gz SHA256SUMS
