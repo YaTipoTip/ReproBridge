@@ -6,12 +6,12 @@
     "main.py": "26f566f4c7ac11b6ae0dced8971a74f385a387808511ed2a425b1d8da3227991",
     "requirements.txt": "50bd36afe0a4a4950f51db01fddfedc5d16814a1664c8a21a02e7c247b481bda"
   },
-  "capture_seconds": 5.343,
+  "capture_seconds": 4.022,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "Python"
     ],
@@ -32,11 +32,16 @@
       "output_files": 2,
       "input_bytes": 244,
       "output_bytes": 166,
-      "candidate_trials": 14,
+      "candidate_trials": 11,
       "accepted_trials": 4,
       "candidate_budget": 40,
+      "protected_edits": 3,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "exit code changed": 1,
+      "failure regex did not match": 6
     },
     "error": "TypeError: Invalid comparison between dtype=int64 and str\nKeyError: 'A'\nKeyError: 'A'\nat <packages>/pandas/core/indexes/base.py get_loc",
     "findings": [],
@@ -49,7 +54,22 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 1,
-      "fingerprint": "e0021ffe21dbb10fc802a796f38bf5158b7d648923a7d509e8f9e291d7be57bf"
+      "fingerprint": "e0021ffe21dbb10fc802a796f38bf5158b7d648923a7d509e8f9e291d7be57bf",
+      "sites": [
+        [
+          "main.py",
+          3
+        ],
+        [
+          "main.py",
+          3
+        ],
+        [
+          "main.py",
+          3
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

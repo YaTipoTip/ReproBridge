@@ -7,12 +7,12 @@
     "src/unrelated.ts": "26e71a75c2aaccea9a603fd0acb72cda9c97e98dab5d515f06f95484d9e7fc0c",
     "tsconfig.json": "1dfca572b3d890a354304c18e22b027a7a7fc6f69072febc3afe6fc011e60916"
   },
-  "capture_seconds": 6.132,
+  "capture_seconds": 5.109,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "TypeScript"
     ],
@@ -30,11 +30,16 @@
       "output_files": 2,
       "input_bytes": 284,
       "output_bytes": 161,
-      "candidate_trials": 7,
+      "candidate_trials": 5,
       "accepted_trials": 3,
       "candidate_budget": 40,
+      "protected_edits": 2,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "exit code changed": 1,
+      "failure regex did not match": 1
     },
     "error": "src/main.ts: error TS2322: Type 'string' is not assignable to type 'number'.",
     "findings": [],
@@ -49,7 +54,14 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 2,
-      "fingerprint": "5b7dc22fa85d4c479b2e1f24eba7bee3aad2da138ba424c51799ae256106b05a"
+      "fingerprint": "5b7dc22fa85d4c479b2e1f24eba7bee3aad2da138ba424c51799ae256106b05a",
+      "sites": [
+        [
+          "src/main.ts",
+          1
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

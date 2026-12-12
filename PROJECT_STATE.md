@@ -1,4 +1,3 @@
-1.0.0 release preparation. Base is the saved 0.2.0 repository. The supplied attachment was 0.1.0.
-33 Linux tests passed. Six recorded captures and an offline version search completed.
-Pending external validation of the engine jobs and OS matrix. No remote publication or application submission.
-Wheel built from sdist, both passed strict Twine checks. Offline wheel install and three end-to-end runs outside the repository passed. See reports/installed.txt.
+1.0.1 prepared from YaTipoTip/ReproBridge d87798f70fe484a0b32eb323f0ee5c2da4a66a28.
+Regression reproduced on PyPI 1.0.0. Local checks and measurements are in reports/.
+Pending hosted CI and publication. No tag or package upload has been performed for 1.0.1.

@@ -23,12 +23,12 @@
     "src/unused8.js": "92f68cb456442e2d06496b09b31e83e6d1a6d7577b7c68d319f9b2711eb5521c",
     "src/unused9.js": "da1ef65de2c6e9c0e38c5ca4da2124c16610d13c0d1de44fe7aa82068c54fe38"
   },
-  "capture_seconds": 6.852,
+  "capture_seconds": 6.285,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "JavaScript"
     ],
@@ -46,11 +46,16 @@
       "output_files": 3,
       "input_bytes": 3037,
       "output_bytes": 358,
-      "candidate_trials": 32,
+      "candidate_trials": 28,
       "accepted_trials": 9,
       "candidate_budget": 40,
+      "protected_edits": 4,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "failure regex did not match": 17,
+      "diagnostic changed or absent": 2
     },
     "error": "Error: RB-DECIMAL-001: expected 12.50, received 12\nat file://<project>/src/main.js",
     "findings": [],
@@ -63,7 +68,14 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 1,
-      "fingerprint": "414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484"
+      "fingerprint": "414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484",
+      "sites": [
+        [
+          "src/main.js",
+          3
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

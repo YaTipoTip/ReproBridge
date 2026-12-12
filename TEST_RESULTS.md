@@ -1,6 +1,6 @@
-# ReproBridge 1.0.0 verification
+# ReproBridge 1.0.1 verification
 
-Linux x86_64, Python 3.12.16, Node 24.24.0, npm 11.21.3, TypeScript 5.9.3. The [unittest log](reports/unittest.txt) records 33 passes, zero skips. The initial 0.2.0 suite had 21 passes and one skip before adding the existing TypeScript installation to PATH.
+Linux x86_64, Python 3.12.16, Node 24.24.0, npm 11.21.3, TypeScript 5.9.3. See [local test log](reports/unittest.txt). Tests cover source position tracking, branch changes after export, legacy replay and literal output markers. The [same-error fixture](examples/same-error/main.py) retained the input-dependent raise on line 3. In 1.0.0, removing the input selected line 4. Both branches returned the same exit code, exception type and message.
 
 ## Six local captures
 
@@ -8,12 +8,12 @@ Each row covers a small fixture. Counts and sizes cover project files including 
 
 | Case | Files | Bytes | Seconds | Candidates |
 |---|---:|---:|---:|---:|
-| [pandas 2.2.3, NumPy 2.3.5](reports/pandas-50980.json) | 3 → 2 | 244 → 166 | 5.343 | 14 |
-| [PyYAML 6.0.3](reports/pyyaml-173.json) | 3 → 2 | 214 → 145 | 0.985 | 14 |
-| [NumPy 2.3.5](reports/numpy-27985.json) | 3 → 2 | 503 → 242 | 3.271 | 32 |
-| [Python](reports/python-bug.json) | 1 → 1 | 92 → 45 | 0.557 | 4 |
-| [Node](reports/node-bug.json) | 20 → 3 | 3037 → 358 | 6.852 | 32 |
-| [TypeScript](reports/ts-bug.json) | 4 → 2 | 284 → 161 | 6.132 | 7 |
+| [pandas 2.2.3, NumPy 2.3.5](reports/pandas-50980.json) | 3 → 2 | 244 → 166 | 4.022 | 11 |
+| [PyYAML 6.0.3](reports/pyyaml-173.json) | 3 → 2 | 214 → 145 | 0.864 | 11 |
+| [NumPy 2.3.5](reports/numpy-27985.json) | 3 → 2 | 503 → 242 | 3.010 | 28 |
+| [Python](reports/python-bug.json) | 1 → 1 | 92 → 45 | 0.525 | 3 |
+| [Node](reports/node-bug.json) | 20 → 3 | 3037 → 358 | 6.285 | 28 |
+| [TypeScript](reports/ts-bug.json) | 4 → 2 | 284 → 161 | 5.109 | 5 |
 
 ## What the upstream examples establish
 
@@ -25,6 +25,6 @@ These are adaptations of reported symptoms, with deliberately removable code and
 
 ## Further checks
 
-The [offline bisect](reports/bisect.txt) used packaging 21.3, 22.0 and 23.2 with the legacy version string from examples/version-check. Two runs per overlay located 22.0 as the first rejecting candidate in this set. Tests also exercise budget exhaustion, a changing exception, timeout, excessive output, privacy controls, malformed archives, failure identity and source preservation.
+The historical 1.0.0 [offline bisect](reports/bisect.txt) used packaging 21.3, 22.0 and 23.2 with the legacy version string from examples/version-check. Two runs per overlay located 22.0 as the first rejecting candidate in this set. Tests also exercise budget exhaustion, a changing exception, timeout, excessive output, privacy controls, malformed archives, failure identity and source preservation.
 
 No hosted Actions runs, macOS, Windows, Docker or Podman runtime checks were performed here. Tests of engine arguments and error handling leave isolation and resource enforcement unverified.

@@ -1,8 +1,19 @@
-# ReproBridge 1.0.0
+# ReproBridge 1.0.1
 
 [Русский](README.ru.md) · [Measurements](TEST_RESULTS.md) · [Security](SECURITY.md) · [Release guide](PUBLISHING.md)
 
 Turn a repeatable Python, JavaScript or TypeScript failure into a smaller folder you can inspect before opening an issue. ReproBridge reruns the command in a fresh copy after each edit. The included decimal-formatting case shrank from 20 files to three while keeping the same Node error and exit code.
+
+## Two identical exceptions
+
+The [same-error example](examples/same-error/main.py) raises the same ValueError at two different lines depending on whether input.txt exists. Version 1.0.0 could remove the input and preserve the wrong failure. With 1.0.1 the reduced case keeps the input and removes the fallback branch.
+
+```sh
+reprobridge capture --project examples/same-error --trust-local --out ../branch-case
+reprobridge verify ../branch-case/reproduction.zip --trust-local
+```
+
+Open report.html to see the remaining source locations and the reasons candidates were rejected.
 
 ## Try the bundled example
 
@@ -58,7 +69,11 @@ Auto detection checks tsconfig.json, npm start and common Python/JS/TS entry poi
 
 ## How matching works
 
-The initial command must fail unless --exit-code 0 is explicitly requested. Use --match for a trusted additional regular expression during reduction. The stable replay contract is exit code plus SHA-256 of the normalized diagnostic, independent of that extra filter. Common exceptions, the final source frame and TS diagnostics are recognized. Other output falls back to the cleaned transcript. Position changes are tolerated for recognized frames. Dynamic messages can block reduction. Identical diagnostics can still have different causes. Inspect the result.
+The initial command must fail unless --exit-code 0 is explicitly requested. Replay checks the exit code and SHA-256 of the normalized diagnostic. For recognized Python traceback frames, Node stacks and standard TypeScript diagnostics, it also compares the ordered file and line locations inside the snapshot. The reducer tracks original line indices through deletions, so removing unrelated code above an error is allowed. The manifest records positions in the reduced files. Manually changing those positions requires a fresh capture.
+
+Use --match for an additional trusted regular expression during capture. The expression is never executed from a received bundle. To require a literal substring during both capture and replay, add e.g. `--require-text "READING_INPUT"` when the program prints that marker. It is case-sensitive, has a 512-character limit, and is stored in plaintext. Use only public, non-sensitive markers. Version 1.0.0 bundles retain their original weaker checks. Recapture from original sources to enable location tracking.
+
+Missing frames, generated files, custom formatters, source maps and several causes on one line can make location checks incomplete. A matching trace cannot establish root cause. With no project frames, consider a marker and keep the relevant fixtures. The counts in the report distinguish executed trials from edits skipped because they would remove a tracked line.
 
 Each candidate runs once. Baseline and final checks default to two fresh runs each, adjustable with --verify 2..10. More checks help expose intermittent failures without proving determinism. Candidate limit 60 by default, maximum 1000. Each run defaults to 20 seconds, local setup to 120 seconds. Container timeout covers both. Timeouts and output above 1 MiB cannot qualify. A failed validation stops export. Input cap 10,000 files and 100 MiB.
 

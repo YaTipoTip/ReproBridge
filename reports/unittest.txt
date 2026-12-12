@@ -10,8 +10,13 @@ test_remote_engine (test_cases.Cases.test_remote_engine) ... ok
 test_zip_members (test_cases.Cases.test_zip_members) ... ok
 test_zip_roundtrip (test_cases.Cases.test_zip_roundtrip) ... ok
 test_budget_and_keep (test_core.CoreTests.test_budget_and_keep) ... ok
+test_crlf_error_oracle (test_core.CoreTests.test_crlf_error_oracle) ... ok
 test_env_stripped (test_core.CoreTests.test_env_stripped) ... ok
+test_file_uri_resolved_alias (test_core.CoreTests.test_file_uri_resolved_alias) ... ok
+test_file_uri_signature (test_core.CoreTests.test_file_uri_signature) ... ok
 test_invalid_regex (test_core.CoreTests.test_invalid_regex) ... ok
+test_node_file_uri_temp_alias (test_core.CoreTests.test_node_file_uri_temp_alias) ... ok
+test_node_shim_is_not_a_shell (test_core.CoreTests.test_node_shim_is_not_a_shell) ... ok
 test_oracle_and_exit_code (test_core.CoreTests.test_oracle_and_exit_code) ... ok
 test_secret_scanner_reports_no_values (test_core.CoreTests.test_secret_scanner_reports_no_values) ... ok
 test_setup_and_fresh_workdir (test_core.CoreTests.test_setup_and_fresh_workdir) ... ok
@@ -22,6 +27,16 @@ test_capture_blocks_secret (test_integration.IntegrationTests.test_capture_block
 test_node_capture_and_standalone_verifier (test_integration.IntegrationTests.test_node_capture_and_standalone_verifier) ... ok
 test_wrong_signature_and_existing_output (test_integration.IntegrationTests.test_wrong_signature_and_existing_output) ... ok
 test_typescript_compile_error (test_integration.TypeScriptTests.test_typescript_compile_error) ... ok
+test_identical_exceptions (test_locations.SourceIdentity.test_identical_exceptions) ... ok
+test_invalid_locations (test_locations.SourceIdentity.test_invalid_locations) ... ok
+test_javascript_branch_switch (test_locations.SourceIdentity.test_javascript_branch_switch) ... ok
+test_legacy_case (test_locations.SourceIdentity.test_legacy_case) ... ok
+test_literal_marker_survives_export (test_locations.SourceIdentity.test_literal_marker_survives_export) ... ok
+test_marker_guard (test_locations.SourceIdentity.test_marker_guard) ... ok
+test_multiple_project_frames_move_independently (test_locations.SourceIdentity.test_multiple_project_frames_move_independently) ... ok
+test_project_paths (test_locations.SourceIdentity.test_project_paths) ... ok
+test_replay_rejects_branch_switch (test_locations.SourceIdentity.test_replay_rejects_branch_switch) ... ok
+test_typescript_line_shift (test_locations.SourceIdentity.test_typescript_line_shift) ... ok
 test_bisect (test_release.Release.test_bisect) ... ok
 test_changed_error (test_release.Release.test_changed_error) ... ok
 test_container_policy (test_release.Release.test_container_policy) ... ok
@@ -33,6 +48,6 @@ test_roundtrip (test_release.Release.test_roundtrip) ... ok
 test_secret_patterns (test_release.Release.test_secret_patterns) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 11.639s
+Ran 48 tests in 19.457s
 
 OK

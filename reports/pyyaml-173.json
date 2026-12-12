@@ -6,12 +6,12 @@
     "main.py": "5fb7c1ed74aa90a2387e8de06603b17e3a83d44d2e098f42994801f43839caf9",
     "requirements.txt": "0969da99a0bc2a1b71ed50584560f4588a37567ac63af3ddbaf3c4617ca5621a"
   },
-  "capture_seconds": 0.985,
+  "capture_seconds": 0.864,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "Python"
     ],
@@ -31,11 +31,16 @@
       "output_files": 2,
       "input_bytes": 214,
       "output_bytes": 145,
-      "candidate_trials": 14,
+      "candidate_trials": 11,
       "accepted_trials": 4,
       "candidate_budget": 40,
+      "protected_edits": 3,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "exit code changed": 1,
+      "failure regex did not match": 6
     },
     "error": "AssertionError: PyYAML #173: scientific notation resolved to string\nat <project>/main.py <module>",
     "findings": [],
@@ -48,7 +53,14 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 1,
-      "fingerprint": "56358b75303cdff84fd00e541c45a139d2e9c17b5a11b5bf05f1d8d260b07a7d"
+      "fingerprint": "56358b75303cdff84fd00e541c45a139d2e9c17b5a11b5bf05f1d8d260b07a7d",
+      "sites": [
+        [
+          "main.py",
+          3
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

@@ -36,7 +36,12 @@ def policy(a):
         return "local"
     if not a.engine and sys.stdin.isatty():
         try:
-            if input("Unrestricted host execution. Type TRUST for reviewed code only: ") == "TRUST":
+            if (
+                input(
+                    "Unrestricted host execution. Type TRUST for reviewed code only: "
+                )
+                == "TRUST"
+            ):
                 return "local"
         except EOFError:
             pass  # Non-interactive stdin must never grant implicit trust.
@@ -74,9 +79,25 @@ def capture(a, root, files, engine):
         raise ReproError("No entry point. Supply --command.")
     if any(Path(x).is_absolute() for x in cmd[1:] + (setup or [])[1:]):
         raise ReproError("Use relative arguments")
-    guard({"argv": json.dumps([cmd, setup, deps]).encode()}, a.allow_secrets)
+    if a.require_text is not None and not a.require_text.strip():
+        raise ReproError("--require-text needs a nonblank marker")
+    guard(
+        {
+            "argv": json.dumps([cmd, setup, deps]).encode(),
+            "marker": (a.require_text or "").encode(),
+        },
+        a.allow_secrets,
+    )
     c = Config(
-        cmd, a.match, setup, a.timeout, a.setup_timeout, a.exit_code, engine, a.image
+        cmd,
+        a.match,
+        setup,
+        a.timeout,
+        a.setup_timeout,
+        a.exit_code,
+        engine,
+        a.image,
+        require_text=a.require_text or "",
     )
     log(
         f"{', '.join(langs)} · {len(deps)} dependencies · {engine} · {len(files)} files"
@@ -104,14 +125,21 @@ def capture(a, root, files, engine):
         raise ReproError(
             "Possible missing dependency or entry point. Prepare environment or explicitly target with --match."
         )
-    c = replace(c, exit_code=first.code, fingerprint=digest(first.signature))
+    c = replace(
+        c, exit_code=first.code, fingerprint=digest(first.signature), sites=first.sites
+    )
     checked(files, c, a.verify - 1)
     log(f"Baseline ×{a.verify} · exit {first.code} · {c.fingerprint[:12]}")
     reducer = Reducer(c, c.exit_code, a.max_tests, log)
     result = reducer.reduce(files, a.keep, not a.files_only)
     if not result:
         raise ReproError("No project files required; check command")
+    c = reducer.config
     checked(result, c, a.verify)
+    if not c.sites and not c.require_text:
+        log(
+            "No project frames detected. Consider --require-text for a distinguishing marker."
+        )
     stats = dict(
         input_files=len(files),
         output_files=len(result),
@@ -120,9 +148,20 @@ def capture(a, root, files, engine):
         candidate_trials=reducer.tests,
         accepted_trials=reducer.accepted,
         candidate_budget=a.max_tests,
+        protected_edits=reducer.protected_edits,
         baseline_passes=a.verify,
         final_passes=a.verify,
     )
+    if reducer.rejections:
+        log(
+            "Rejected trials: "
+            + ", ".join(
+                f"{reason} ({count})"
+                for reason, count in sorted(reducer.rejections.items())
+            )
+        )
+    if a.max_tests and reducer.tests == a.max_tests:
+        log("Candidate budget reached. Increase --max-tests to try more edits.")
     error = first.signature[:1600]
     if scan({"diagnostic": first.signature.encode()}):
         error = "[credential-like diagnostic omitted]"
@@ -133,6 +172,7 @@ def capture(a, root, files, engine):
         host=versions(),
         execution=engine + " " + a.image,
         stats=stats,
+        rejections=reducer.rejections,
         error=error,
         findings=guard(result, a.allow_secrets),
         config=dict(
@@ -142,6 +182,8 @@ def capture(a, root, files, engine):
             setup_timeout=a.setup_timeout,
             exit_code=c.exit_code,
             fingerprint=c.fingerprint,
+            sites=c.sites,
+            require_text=c.require_text,
         ),
     )
     data = payload(m, result, a.allow_secrets)
@@ -267,6 +309,10 @@ def main(argv_in=None):
             b.add_argument("--versions", nargs="+", required=True)
             b.add_argument("--max-checks", type=int, default=8)
             continue
+        b.add_argument(
+            "--require-text",
+            help="Require literal output on capture and replay. Saved in the bundle. Never use secrets.",
+        )
         b.add_argument("--setup")
         b.add_argument("--setup-timeout", type=float, default=120)
         b.add_argument("--exit-code", type=int)

@@ -72,9 +72,25 @@ def read_case(path: Path):
         raise ReproError("Missing or oversized manifest")
     m = json.loads(raw.decode("utf8"))
     c = m["config"]
+    rejected = m.get("rejections", {})
+    if not isinstance(rejected, dict) or not all(
+        type(n) is int and n >= 0 for n in rejected.values()
+    ):
+        raise ReproError("Invalid rejection statistics")
+    fields = {
+        "command",
+        "setup",
+        "timeout",
+        "setup_timeout",
+        "exit_code",
+        "fingerprint",
+    }
+    if m.get("version") != "1.0.0" or "sites" in c:
+        fields.update({"sites", "require_text"})
+        if not isinstance(c.get("sites"), list):
+            raise ReproError("Missing source locations")
     if (
-        set(c)
-        != {"command", "setup", "timeout", "setup_timeout", "exit_code", "fingerprint"}
+        set(c) != fields
         or not re.fullmatch("[0-9a-f]{64}", c["fingerprint"])
         or type(c["exit_code"]) is not int
         or not all(type(c[k]) in (float, int) for k in ("timeout", "setup_timeout"))

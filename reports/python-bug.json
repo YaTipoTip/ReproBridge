@@ -4,12 +4,12 @@
   "original_sha256": {
     "main.py": "bd4e0d475c22f641a33bd603f689cfbb74441d34a66fb98fe0e74505d7ac1046"
   },
-  "capture_seconds": 0.557,
+  "capture_seconds": 0.525,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "Python"
     ],
@@ -27,11 +27,15 @@
       "output_files": 1,
       "input_bytes": 92,
       "output_bytes": 45,
-      "candidate_trials": 4,
+      "candidate_trials": 3,
       "accepted_trials": 2,
       "candidate_budget": 40,
+      "protected_edits": 1,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "exit code changed": 1
     },
     "error": "ValueError: invalid invoice currency\nat <project>/main.py <module>",
     "findings": [],
@@ -44,7 +48,14 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 1,
-      "fingerprint": "cd40e3bd12a97d2190de06996b21dca0050d9161aa682faa77c7284f29b2821c"
+      "fingerprint": "cd40e3bd12a97d2190de06996b21dca0050d9161aa682faa77c7284f29b2821c",
+      "sites": [
+        [
+          "main.py",
+          1
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

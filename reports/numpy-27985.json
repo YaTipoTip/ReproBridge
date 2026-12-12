@@ -6,12 +6,12 @@
     "main.py": "eac7e4ad79af77a6aa39624fc796ec1bdb9517c7d456abd09270dfa506abc14e",
     "requirements.txt": "7bd6b8946940b79948c548c8048e545684b91c8edc9444d8dfc0c8f76a97c0a7"
   },
-  "capture_seconds": 3.271,
+  "capture_seconds": 3.01,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "languages": [
       "Python"
     ],
@@ -31,11 +31,16 @@
       "output_files": 2,
       "input_bytes": 503,
       "output_bytes": 242,
-      "candidate_trials": 32,
+      "candidate_trials": 28,
       "accepted_trials": 5,
       "candidate_budget": 40,
+      "protected_edits": 4,
       "baseline_passes": 3,
       "final_passes": 3
+    },
+    "rejections": {
+      "exit code changed": 1,
+      "failure regex did not match": 22
     },
     "error": "AssertionError: arange returned [0] instead of [0, -9007199254740993]\nat <project>/main.py <module>",
     "findings": [],
@@ -48,7 +53,14 @@
       "timeout": 20,
       "setup_timeout": 120,
       "exit_code": 1,
-      "fingerprint": "7c35cd6cc3983a063722a3a66256e3c02ea5e5551a7945f128e9cda05c01eb63"
+      "fingerprint": "7c35cd6cc3983a063722a3a66256e3c02ea5e5551a7945f128e9cda05c01eb63",
+      "sites": [
+        [
+          "main.py",
+          6
+        ]
+      ],
+      "require_text": ""
     }
   }
 }

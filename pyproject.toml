@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reprobridge-local"
-version = "1.0.0"
+version = "1.0.1"
 description = "Local, oracle-driven reduction of Python, JavaScript and TypeScript bug reproductions"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,6 +12,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["delta-debugging", "reproducer", "debugging", "minimization"]
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/YaTipoTip/ReproBridge"
+Issues = "https://github.com/YaTipoTip/ReproBridge/issues"
+Changelog = "https://github.com/YaTipoTip/ReproBridge/blob/main/CHANGELOG.md"
 
 [project.scripts]
 reprobridge = "reprobridge.cli:main"

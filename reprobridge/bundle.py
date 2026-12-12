@@ -118,6 +118,8 @@ Execution: {m["execution"]}
 Declared dependencies: {", ".join(m["dependencies"]) or "none detected"}
 {summary(m)}
 Baseline matches: {s["baseline_passes"]}. Final matches: {s["final_passes"]}.
+Project locations (reduced): {json.dumps(c.get("sites"))}
+Required output: {json.dumps(c.get("require_text") or None)}
 Diagnostic SHA-256: {c["fingerprint"]}"""
     languages = " / ".join(
         x for x in ["Python", "JavaScript", "TypeScript"] if x in m["languages"]
@@ -153,12 +155,28 @@ Expected behaviour: [describe the intended result]
         "\n".join(f"{f['file']}:{f['line']} · {f['kind']}" for f in m["findings"])
         or "No pattern hits. Review all files manually."
     )
+    rejected = (
+        "\n".join(
+            f"{count} × {reason}"
+            for reason, count in sorted(m.get("rejections", {}).items())
+        )
+        or "No rejected trials recorded."
+    )
+    protected = s.get("protected_edits", 0)
+    sites = c.get("sites")
+    locations = (
+        "\n".join(f"{path}:{line}" for path, line in sites)
+        if sites
+        else "No recorded project locations."
+    )
     body = f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>ReproBridge • Case report</title>
 <style>body{{background:#101920;color:#e7f3fa;font:16px/1.55 system-ui;margin:5vh auto;padding:0 5%;max-width:960px}}b,small{{color:#62e5be;letter-spacing:.13em}}h1{{font-size:clamp(24px,4vw,42px);line-height:1.2}}section,pre{{border-radius:14px;padding:20px;background:#1a2a35;overflow-wrap:anywhere;white-space:pre-wrap}}pre{{font-size:14px}}article{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}}h2{{font-size:18px;margin-top:28px}}summary{{cursor:pointer;color:#62e5be}}details{{margin:25px 0}}</style>
 <b>REPROBRIDGE / {e(str(m["version"]))}</b><h1>{e(" • ".join(m["languages"]))} failure</h1>
 <article><section><small>FILES</small><br>{s["input_files"]} → {s["output_files"]}</section><section><small>BYTES</small><br>{s["input_bytes"]:,} → {s["output_bytes"]:,}</section><section><small>VERIFIED</small><br>{s["baseline_passes"]} baseline · {s["final_passes"]} final</section></article>
 <h2>Diagnostic · exit {c["exit_code"]}</h2><pre>{e(m["error"])}</pre>
-{s["accepted_trials"]} accepted / {s["candidate_trials"]} attempts · {e(m["execution"])}
+{s["accepted_trials"]} accepted / {s["candidate_trials"]} attempts · {e(m["execution"].strip())}
+<h2>Source locations after reduction</h2><pre>{e(locations)}</pre>
+<details><summary>Why edits were rejected</summary><pre>{e(rejected)}</pre>{protected} edits would remove a tracked line and were skipped without running the command.</details>
 <h2>Remaining files</h2><pre>{e(chr(10).join(tree))}</pre><h2>Privacy review</h2><pre>{e(findings)}</pre><h2>Replay</h2>{e(how)}
 <details open><summary>GitHub Issue · select and copy</summary><pre>{e(issue)}</pre></details></html>"""
     return {"ISSUE.md": issue.encode(), "report.html": body.encode()}

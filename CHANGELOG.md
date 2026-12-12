@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.1
+
+* Track project locations through source edits so equal exception messages at different statements cannot silently switch branches in supported traces.
+* Check the reduced locations during verification, export and standalone replay. Keep 1.0.0 bundles readable.
+* Add --require-text for an optional literal output marker, plus per-reason rejection counts and source locations in reports.
+* Add a two-branch example and ten regression tests.
+
 ## 1.0.0
 
 * Read and recheck ZIP bundles directly, reject unsafe names and validate manifest execution fields.

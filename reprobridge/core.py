@@ -17,7 +17,9 @@ import threading
 import uuid
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass
+from bisect import bisect_left
+from dataclasses import dataclass, replace
+from urllib.parse import unquote
 from pathlib import Path
 
 # No network or OS-level sandbox is implied by a temporary directory.
@@ -100,8 +102,27 @@ class Config:
     image: str = ""
     fingerprint: str = ""
     overlay: str = ""
+    # None preserves replay compatibility with bundles captured before 1.0.1.
+    sites: tuple[tuple[str, int], ...] | None = None
+    require_text: str = ""
 
     def __post_init__(self):
+        if not isinstance(self.require_text, str) or len(self.require_text) > 512:
+            raise ReproError("Expected a literal marker of at most 512 characters")
+        if self.sites is not None:
+            if not isinstance(self.sites, (list, tuple)) or len(self.sites) > 2048:
+                raise ReproError("Invalid or excessive source locations")
+            for pair in self.sites:
+                if (
+                    not isinstance(pair, (tuple, list))
+                    or len(pair) != 2
+                    or not isinstance(pair[0], str)
+                    or type(pair[1]) is not int
+                    or not 1 <= pair[1] <= MAX_BYTES + 1
+                ):
+                    raise ReproError("Invalid source location")
+                safe_path(pair[0])
+            object.__setattr__(self, "sites", tuple(map(tuple, self.sites)))
         if (
             not isinstance(self.command, list)
             or not self.command
@@ -145,6 +166,7 @@ class Trial:
     code: int | None
     reason: str
     signature: str = ""
+    sites: tuple[tuple[str, int], ...] = ()
 
 
 @dataclass
@@ -317,9 +339,11 @@ def node_shim_argv(argv: list[str], env: dict[str, str]) -> list[str]:
     shim = Path(exe)
     if shim.suffix.lower() not in (".cmd", ".bat"):
         return argv
-    entries = {"tsc": ("typescript", "bin", "tsc"),
-               "npm": ("npm", "bin", "npm-cli.js"),
-               "npx": ("npm", "bin", "npx-cli.js")}
+    entries = {
+        "tsc": ("typescript", "bin", "tsc"),
+        "npm": ("npm", "bin", "npm-cli.js"),
+        "npx": ("npm", "bin", "npx-cli.js"),
+    }
     entry = entries.get(shim.stem.lower())
     if entry is None:
         return argv
@@ -388,7 +412,7 @@ def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def signature(output, project):
+def normalized_output(output, project):
     clean = re.sub(r"\x1b\[[0-9;]*m", "", output)
     # Node reports file URLs, while Python and other tools use native paths.
     # Remove the unique temporary directory in both formats before hashing.
@@ -409,13 +433,15 @@ def signature(output, project):
     for root in roots:
         if root.is_absolute():
             variants.append((root.as_uri(), "file://<project>"))
-        variants.extend(((str(root), "<project>"),
-                         (root.as_posix(), "<project>")))
+        variants.extend(((str(root), "<project>"), (root.as_posix(), "<project>")))
     variants.append(("/work/project", "<project>"))
     for old, new in sorted(set(variants), key=lambda pair: -len(pair[0])):
-        clean = re.sub(re.escape(old) + r"(?=[/\\]|[\s:'\")]|$)",
-                       lambda _: new, clean,
-                       flags=re.IGNORECASE if os.name == "nt" else 0)
+        clean = re.sub(
+            re.escape(old) + r"(?=[/\\]|[\s:'\")]|$)",
+            lambda _: new,
+            clean,
+            flags=re.IGNORECASE if os.name == "nt" else 0,
+        )
     # Node's file URL escaping and Windows realpath can still differ from
     # pathlib. Match only this trial's exact random temporary directory,
     # never a generic project path or an arbitrary external file.
@@ -423,9 +449,41 @@ def signature(output, project):
         r"reprobridge-[a-z0-9_]{8}", project.parent.name
     ):
         suffix = re.escape(project.parent.name) + r"/project(?=/)"
-        clean = re.sub(r"file://[^\s<>\"']*?/" + suffix,
-                       "file://<project>", clean,
-                       flags=re.IGNORECASE if os.name == "nt" else 0)
+        clean = re.sub(
+            r"file://[^\s<>\"']*?/" + suffix,
+            "file://<project>",
+            clean,
+            flags=re.IGNORECASE if os.name == "nt" else 0,
+        )
+    return clean
+
+
+def source_sites(clean, files):
+    """Only anchor locations that point into the actual source snapshot."""
+    sites = []
+    for line in clean.splitlines():
+        line = line.strip()
+        m = re.match(r'File "([^"]+)", line ([0-9]{1,9})\b', line)
+        if not m and line.startswith("at "):
+            m = re.search(r"((?:file://)?<project>[/\\].+):([0-9]{1,9}):\d+\)?$", line)
+        if not m and "error TS" in line:
+            m = re.match(r"(.+)\(([0-9]{1,9}),\d+\):\s+error TS\d+:", line)
+        if not m:
+            continue
+        path = m[1].replace("\\", "/")
+        if path.startswith("file://"):
+            path = unquote(path[7:])
+        path = path.removeprefix("<project>/").removeprefix("./")
+        if path in files and int(m[2]) > 0:
+            sites.append((path, int(m[2])))
+    return tuple(sites)
+
+
+def signature(output, project):
+    return diagnostic(normalized_output(output, project))
+
+
+def diagnostic(clean):
     lines = [x.strip() for x in clean.splitlines() if x.strip()]
     diagnostics = []
     for x in lines:
@@ -589,12 +647,18 @@ def trial(files: dict[str, bytes], config: Config, expected: int | None) -> Tria
             return Trial(False, result.code, "exit code changed")
         if not re.search(config.match, result.output, re.MULTILINE):
             return Trial(False, result.code, "failure regex did not match")
-        sig = signature(result.output, project)
+        if config.require_text and config.require_text not in result.output:
+            return Trial(False, result.code, "required text missing")
+        clean = normalized_output(result.output, project)
+        sites = source_sites(clean, files)
+        if config.sites is not None and sites != config.sites:
+            return Trial(False, result.code, "project source location changed")
+        sig = diagnostic(clean)
         if config.overlay:
             sig = sig.replace(config.overlay, "<dependency>")
         if not sig or (config.fingerprint and digest(sig) != config.fingerprint):
             return Trial(False, result.code, "diagnostic changed or absent")
-        return Trial(True, result.code, "matched", sig)
+        return Trial(True, result.code, "matched", sig, sites)
 
 
 class Reducer:
@@ -610,9 +674,11 @@ class Reducer:
         self.max_tests = max_tests
         self.tests = 0
         self.accepted = 0
+        self.rejections = {}
+        self.protected_edits = 0
         self.report = report
 
-    def test(self, files: dict[str, bytes]) -> bool:
+    def test(self, files: dict[str, bytes], config: Config | None = None) -> bool:
         if self.tests >= self.max_tests:
             return False
         self.tests += 1
@@ -620,9 +686,13 @@ class Reducer:
             self.report(
                 f"Trials {self.tests}/{self.max_tests} · accepted {self.accepted}"
             )
-        result = trial(files, self.config, self.expected)
+        candidate_config = config or self.config
+        result = trial(files, candidate_config, self.expected)
         if result.accepted:
+            self.config = candidate_config
             self.accepted += 1
+        else:
+            self.rejections[result.reason] = self.rejections.get(result.reason, 0) + 1
         return result.accepted
 
     def ddmin(self, items: list, accepts: Callable[[list], bool]) -> list:
@@ -680,20 +750,36 @@ class Reducer:
                     continue
                 if len(lines) < 2:
                     continue
+                # Each edit is a subsequence of the original lines. Use indices
+                # rather than text equality, including for duplicate statements.
+                initial = self.config
+
+                def render(indices):
+                    return "".join(lines[i] for i in indices).encode("utf-8")
+
+                def check_lines(indices):
+                    cfg = initial
+                    if initial.sites:
+                        projected = []
+                        for file, number in initial.sites:
+                            if file == path:
+                                pos = bisect_left(indices, number - 1)
+                                if pos == len(indices) or indices[pos] != number - 1:
+                                    self.protected_edits += 1
+                                    return False
+                                number = pos + 1
+                            projected.append((file, number))
+                        cfg = replace(initial, sites=tuple(projected))
+                    return self.test(result | {path: render(indices)}, cfg)
+
+                remaining_lines = list(range(len(lines)))
                 for first, last in reversed(function_ranges(path, lines)):
                     if self.tests >= self.max_tests:
                         break
-                    shorter = lines[:first] + lines[last:]
-                    if self.test(result | {path: "".join(shorter).encode()}):
-                        lines = shorter
-                        result[path] = "".join(lines).encode()
-
-                def check_lines(candidate: list[str]) -> bool:
-                    return self.test(
-                        result | {path: "".join(candidate).encode("utf-8")}
-                    )
-
-                new = "".join(self.ddmin(lines, check_lines)).encode("utf-8")
+                    shorter = remaining_lines[:first] + remaining_lines[last:]
+                    if check_lines(shorter):
+                        remaining_lines = shorter
+                new = render(self.ddmin(remaining_lines, check_lines))
                 if new != original:
                     result[path] = new
                     self.report(

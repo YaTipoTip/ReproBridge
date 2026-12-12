@@ -1,7 +1,7 @@
-# ReproBridge 1.0.0
+# ReproBridge 1.0.1
 
-A first stable CLI for reducing repeatable Python, JavaScript and TypeScript failures. Start with a reviewed project and a failing command. The reducer tests deletions in fresh directories and packages the surviving example with an issue draft, local HTML report and replay script.
+This patch corrects a false match in 1.0.0. In the same-error example a removed input file caused a fallback branch to raise the same ValueError. The reducer now tracks the original lines of recognized project frames and checks their updated positions when replaying a bundle.
 
-The [measured examples](TEST_RESULTS.md) include three upstream reports and three synthetic cases. Download the release archive and follow the [quick start](README.md). Users of earlier snapshots should recapture their examples. The ZIP reader applies stricter path checks.
+For cases with ambiguous traces, --require-text adds a literal marker to the replay checks. It is visible in the manifest and issue draft. Use a public marker. The HTML report explains rejected edits and lists tracked source locations.
 
-The local runner has host permissions. Container runners remain experimental and require a preloaded trusted image. Review [security limitations](SECURITY.md) and every exported file before sharing. This release makes no claim of globally minimal output or identical root causes.
+Old cases still replay with their original checks. Recapture from your original project to enable the new ones. See TEST_RESULTS.md for validation and limitations. Only use --trust-local after reviewing the project and command.
