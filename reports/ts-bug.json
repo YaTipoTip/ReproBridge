@@ -7,12 +7,36 @@
     "src/unrelated.ts": "26e71a75c2aaccea9a603fd0acb72cda9c97e98dab5d515f06f95484d9e7fc0c",
     "tsconfig.json": "1dfca572b3d890a354304c18e22b027a7a7fc6f69072febc3afe6fc011e60916"
   },
-  "capture_seconds": 5.109,
+  "capture_seconds": 4.999,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.1",
+    "version": "2.0.0",
+    "title": "",
+    "expected": "",
+    "project_sha256": "3f51c13f368409ff0df190d5bc864bf723bd19fcabdcb32836ae46d5b1190bbe",
+    "progress": [
+      [
+        2,
+        3,
+        256
+      ],
+      [
+        3,
+        2,
+        180
+      ],
+      [
+        5,
+        2,
+        161
+      ]
+    ],
+    "before_sizes": {
+      "tsconfig.json": 124,
+      "src/main.ts": 56
+    },
     "languages": [
       "TypeScript"
     ],
@@ -24,8 +48,9 @@
       "tsc": "Version 5.9.3",
       "npm": "11.21.3"
     },
-    "execution": "local ",
+    "execution": "local",
     "stats": {
+      "reduction_passes": 1,
       "input_files": 4,
       "output_files": 2,
       "input_bytes": 284,

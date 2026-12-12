@@ -4,12 +4,30 @@
   "original_sha256": {
     "main.py": "bd4e0d475c22f641a33bd603f689cfbb74441d34a66fb98fe0e74505d7ac1046"
   },
-  "capture_seconds": 0.525,
+  "capture_seconds": 0.61,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.1",
+    "version": "2.0.0",
+    "title": "",
+    "expected": "",
+    "project_sha256": "672a284631ed0dd0598aa240400740ccdafa4b7351226a7dc8035a270c0acb3a",
+    "progress": [
+      [
+        2,
+        1,
+        63
+      ],
+      [
+        3,
+        1,
+        45
+      ]
+    ],
+    "before_sizes": {
+      "main.py": 92
+    },
     "languages": [
       "Python"
     ],
@@ -21,8 +39,9 @@
       "tsc": "Version 5.9.3",
       "npm": "11.21.3"
     },
-    "execution": "local ",
+    "execution": "local",
     "stats": {
+      "reduction_passes": 1,
       "input_files": 1,
       "output_files": 1,
       "input_bytes": 92,

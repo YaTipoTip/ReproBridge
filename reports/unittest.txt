@@ -46,8 +46,18 @@ test_large_output (test_release.Release.test_large_output) ... ok
 test_no_implicit_trust (test_release.Release.test_no_implicit_trust) ... ok
 test_roundtrip (test_release.Release.test_roundtrip) ... ok
 test_secret_patterns (test_release.Release.test_secret_patterns) ... ok
+test_changed_checksum_stops_before_execution (test_v2.Workflows.test_changed_checksum_stops_before_execution) ... ok
+test_demo (test_v2.Workflows.test_demo) ... ok
+test_diff_and_issue (test_v2.Workflows.test_diff_and_issue) ... ok
+test_invalid_metadata (test_v2.Workflows.test_invalid_metadata) ... ok
+test_plan_never_executes (test_v2.Workflows.test_plan_never_executes) ... ok
+test_preserve_json (test_v2.Workflows.test_preserve_json) ... ok
+test_pytest_cart (test_v2.Workflows.test_pytest_cart) ... ok
+test_secret_in_issue (test_v2.Workflows.test_secret_in_issue) ... ok
+test_start_requires_trust (test_v2.Workflows.test_start_requires_trust) ... ok
+test_wrong_node (test_v2.Workflows.test_wrong_node) ... ok
 
 ----------------------------------------------------------------------
-Ran 48 tests in 19.457s
+Ran 58 tests in 29.563s
 
 OK

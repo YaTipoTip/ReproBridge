@@ -23,12 +23,67 @@
     "src/unused8.js": "92f68cb456442e2d06496b09b31e83e6d1a6d7577b7c68d319f9b2711eb5521c",
     "src/unused9.js": "da1ef65de2c6e9c0e38c5ca4da2124c16610d13c0d1de44fe7aa82068c54fe38"
   },
-  "capture_seconds": 6.285,
+  "capture_seconds": 6.303,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.1",
+    "version": "2.0.0",
+    "title": "",
+    "expected": "",
+    "project_sha256": "693aabaa0860102950ec8590e0708c3221da0b9d70665f2378dd99023c8df7a9",
+    "progress": [
+      [
+        2,
+        11,
+        2801
+      ],
+      [
+        3,
+        6,
+        632
+      ],
+      [
+        5,
+        4,
+        576
+      ],
+      [
+        7,
+        3,
+        550
+      ],
+      [
+        10,
+        3,
+        498
+      ],
+      [
+        15,
+        3,
+        466
+      ],
+      [
+        21,
+        3,
+        403
+      ],
+      [
+        23,
+        3,
+        384
+      ],
+      [
+        26,
+        3,
+        358
+      ]
+    ],
+    "before_sizes": {
+      "package.json": 119,
+      "src/format.js": 151,
+      "src/main.js": 280
+    },
     "languages": [
       "JavaScript"
     ],
@@ -40,8 +95,9 @@
       "tsc": "Version 5.9.3",
       "npm": "11.21.3"
     },
-    "execution": "local ",
+    "execution": "local",
     "stats": {
+      "reduction_passes": 1,
       "input_files": 20,
       "output_files": 3,
       "input_bytes": 3037,

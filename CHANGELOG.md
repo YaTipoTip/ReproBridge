@@ -1,5 +1,13 @@
 # Changes
 
+## 2.0.0
+
+* Added demo, interactive start, read-only plan and inspect, and a local diff view.
+* Added single-node pytest matching, JSON fixture reduction and repeated passes with a shared trial budget.
+* Added structured CLI results and an offline source viewer with a reduction trace and GitHub issue draft.
+* Changed verification of new cases to reject project checksum mismatches before running any setup or command. Older bundles retain their recorded checks.
+* Limited source previews and large-file line edits. The HTML report now contains retained source excerpts.
+
 ## 1.0.1
 
 * Track project locations through source edits so equal exception messages at different statements cannot silently switch branches in supported traces.

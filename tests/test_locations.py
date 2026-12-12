@@ -63,9 +63,21 @@ class SourceIdentity(unittest.TestCase):
             0,
         )
 
+    def restamp(self):
+        # A recomputed checksum must still leave semantic checks in force.
+        from reprobridge.core import snapshot_hash, read_snapshot
+
+        path = self.out / "reprobridge.json"
+        meta = json.loads(path.read_text(encoding="utf8"))
+        meta["project_sha256"] = snapshot_hash(
+            read_snapshot(self.out / "project").files
+        )
+        path.write_text(json.dumps(meta), encoding="utf8")
+
     def test_replay_rejects_branch_switch(self):
         self.capture("--max-tests", "0")
         (self.out / "project/input.txt").unlink()
+        self.restamp()
         replay = self.cli("verify", self.out, "--trust-local")
         self.assertEqual(replay.returncode, 1)
         self.assertIn("location changed", replay.stderr)
@@ -102,6 +114,7 @@ class SourceIdentity(unittest.TestCase):
             0,
         )
         (self.out / "project/input.txt").unlink()
+        self.restamp()
         self.assertIn(
             "required text missing",
             self.cli("verify", self.out, "--trust-local").stderr,

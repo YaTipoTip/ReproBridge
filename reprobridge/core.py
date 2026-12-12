@@ -14,13 +14,13 @@ import signal
 import subprocess
 import tempfile
 import threading
-import uuid
 import unicodedata
-from collections.abc import Callable
+import uuid
 from bisect import bisect_left
+from collections.abc import Callable
 from dataclasses import dataclass, replace
-from urllib.parse import unquote
 from pathlib import Path
+from urllib.parse import unquote
 
 # No network or OS-level sandbox is implied by a temporary directory.
 IGNORE_DIRS = {
@@ -29,6 +29,10 @@ IGNORE_DIRS = {
     ".svn",
     "node_modules",
     ".cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".hypothesis",
     ".next",
     ".nuxt",
     "coverage",
@@ -55,7 +59,7 @@ IGNORE_NAMES = {
     "id_ecdsa",
     ".netrc",
     ".pypirc",
-    ".DS_Store",
+    ".ds_store",
     "credentials.json",
     "service-account.json",
     "id_rsa",
@@ -105,8 +109,11 @@ class Config:
     # None preserves replay compatibility with bundles captured before 1.0.1.
     sites: tuple[tuple[str, int], ...] | None = None
     require_text: str = ""
+    pytest_node: str = ""
 
     def __post_init__(self):
+        if not isinstance(self.pytest_node, str) or len(self.pytest_node) > 1024:
+            raise ReproError("Invalid pytest node")
         if not isinstance(self.require_text, str) or len(self.require_text) > 512:
             raise ReproError("Expected a literal marker of at most 512 characters")
         if self.sites is not None:
@@ -483,6 +490,35 @@ def signature(output, project):
     return diagnostic(normalized_output(output, project))
 
 
+def pytest_diagnostic(clean, node, files):
+    """Keep the selected failure. Drop progress, warnings and variable durations."""
+    failed = [x[7:] for x in clean.splitlines() if x.startswith("FAILED ")]
+    target = node.replace("\\", "/").removeprefix("./")
+    if len(failed) != 1:
+        return "", ()
+    summary = failed[0].replace("\\", "/")
+    if summary != target and not summary.startswith(target + " - "):
+        return "", ()
+    details = []
+    locations = []
+    for line in clean.splitlines():
+        match = re.match(r"^(.+?\.py):([0-9]{1,9}): (?:in |[A-Za-z_])", line)
+        if match:
+            path = (
+                match[1]
+                .replace("\\", "/")
+                .removeprefix("<project>/")
+                .removeprefix("./")
+            )
+            if path in files:
+                locations.append((path, int(match[2])))
+        if re.match(r"^E\s+", line):
+            details.append(line[1:].strip())
+    if not details or not locations:
+        return "", ()
+    return "\n".join(["FAILED " + target, *details]), tuple(locations)
+
+
 def diagnostic(clean):
     lines = [x.strip() for x in clean.splitlines() if x.strip()]
     diagnostics = []
@@ -607,7 +643,14 @@ def trial(files: dict[str, bytes], config: Config, expected: int | None) -> Tria
                 setup = run_process(config.setup, project, env, config.setup_timeout)
                 if setup.launch_failed or setup.timed_out or setup.code != 0:
                     return Trial(False, None, "setup failed or timed out")
-            result = run_process(config.command, project, env, config.timeout)
+            command = config.command
+            if command[0] == "python" and (
+                config.pytest_node or command[1:3] == ["-I", "-S"]
+            ):
+                import sys
+
+                command = [sys.executable, *command[1:]]
+            result = run_process(command, project, env, config.timeout)
         else:
             if any(
                 os.environ.get(key, "").startswith(("ssh:", "tcp:", "http:", "https:"))
@@ -650,10 +693,19 @@ def trial(files: dict[str, bytes], config: Config, expected: int | None) -> Tria
         if config.require_text and config.require_text not in result.output:
             return Trial(False, result.code, "required text missing")
         clean = normalized_output(result.output, project)
-        sites = source_sites(clean, files)
+        if config.pytest_node:
+            sig, sites = pytest_diagnostic(clean, config.pytest_node, files)
+            if result.code != 1 or not sig:
+                return Trial(
+                    False,
+                    result.code,
+                    "Expected one failing pytest node. Check the exact node ID, install pytest and dependencies, and use the standard short traceback.",
+                )
+        else:
+            sites = source_sites(clean, files)
+            sig = diagnostic(clean)
         if config.sites is not None and sites != config.sites:
             return Trial(False, result.code, "project source location changed")
-        sig = diagnostic(clean)
         if config.overlay:
             sig = sig.replace(config.overlay, "<dependency>")
         if not sig or (config.fingerprint and digest(sig) != config.fingerprint):
@@ -676,6 +728,7 @@ class Reducer:
         self.accepted = 0
         self.rejections = {}
         self.protected_edits = 0
+        self.progress = []
         self.report = report
 
     def test(self, files: dict[str, bytes], config: Config | None = None) -> bool:
@@ -691,6 +744,9 @@ class Reducer:
         if result.accepted:
             self.config = candidate_config
             self.accepted += 1
+            self.progress.append(
+                [self.tests, len(files), sum(map(len, files.values()))]
+            )
         else:
             self.rejections[result.reason] = self.rejections.get(result.reason, 0) + 1
         return result.accepted
@@ -718,7 +774,11 @@ class Reducer:
         return items
 
     def reduce(
-        self, files: dict[str, bytes], keep: list[str], reduce_lines: bool
+        self,
+        files: dict[str, bytes],
+        keep: list[str],
+        reduce_lines: bool,
+        shrink_json: bool = False,
     ) -> dict[str, bytes]:
         fixed = {
             p: v
@@ -735,6 +795,10 @@ class Reducer:
         self.report(
             f"File reduction: {len(files)} -> {len(result)} files; {self.tests} trials."
         )
+        if shrink_json:
+            from .fixtures import reduce_fixtures
+
+            reduce_fixtures(self, result, keep)
         if reduce_lines:
             for path in sorted(result):
                 if self.tests >= self.max_tests:
@@ -744,8 +808,17 @@ class Reducer:
                 ):
                     continue
                 original = result[path]
+                if (
+                    len(original) > 4 * 1024 * 1024
+                    or max(original.count(b"\n"), original.count(b"\r")) > 100000
+                ):
+                    self.report(f"Skipped line edits for large source: {path}")
+                    continue
                 try:
-                    lines = original.decode("utf-8").splitlines(keepends=True)
+                    # Python str.splitlines also splits on non-source separators.
+                    lines = re.findall(
+                        r"[^\r\n]*(?:\r\n|\n|\r|$)", original.decode("utf-8")
+                    )[:-1]
                 except UnicodeDecodeError:
                     continue
                 if len(lines) < 2:
@@ -868,3 +941,10 @@ def write_json(path: Path, obj):
     path.write_text(
         json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
+
+
+def snapshot_hash(files):
+    h = hashlib.sha256()
+    for name, data in sorted(files.items()):
+        h.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
+    return h.hexdigest()

@@ -6,12 +6,41 @@
     "main.py": "26f566f4c7ac11b6ae0dced8971a74f385a387808511ed2a425b1d8da3227991",
     "requirements.txt": "50bd36afe0a4a4950f51db01fddfedc5d16814a1664c8a21a02e7c247b481bda"
   },
-  "capture_seconds": 4.022,
+  "capture_seconds": 4.139,
   "zip_replay": "> Verified twice",
   "standalone": "Matched twice",
   "source_unchanged": true,
   "manifest": {
-    "version": "1.0.1",
+    "version": "2.0.0",
+    "title": "",
+    "expected": "",
+    "project_sha256": "d153aee2f756b0bc1dc882bf4ee23a806eba58f8185f8f5f2c881b83ac984f22",
+    "progress": [
+      [
+        1,
+        2,
+        230
+      ],
+      [
+        3,
+        2,
+        189
+      ],
+      [
+        6,
+        2,
+        167
+      ],
+      [
+        9,
+        2,
+        166
+      ]
+    ],
+    "before_sizes": {
+      "requirements.txt": 27,
+      "main.py": 203
+    },
     "languages": [
       "Python"
     ],
@@ -26,8 +55,9 @@
       "tsc": "Version 5.9.3",
       "npm": "11.21.3"
     },
-    "execution": "local ",
+    "execution": "local",
     "stats": {
+      "reduction_passes": 1,
       "input_files": 3,
       "output_files": 2,
       "input_bytes": 244,

@@ -3,3 +3,4 @@ graft examples
 graft tests
 global-exclude *.py[cod]
 prune examples/python-bug-repro
+graft assets

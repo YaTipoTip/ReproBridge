@@ -1,38 +1,150 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>ReproBridge • Case report</title>
-<style>body{background:#101920;color:#e7f3fa;font:16px/1.55 system-ui;margin:5vh auto;padding:0 5%;max-width:960px}b,small{color:#62e5be;letter-spacing:.13em}h1{font-size:clamp(24px,4vw,42px);line-height:1.2}section,pre{border-radius:14px;padding:20px;background:#1a2a35;overflow-wrap:anywhere;white-space:pre-wrap}pre{font-size:14px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}h2{font-size:18px;margin-top:28px}summary{cursor:pointer;color:#62e5be}details{margin:25px 0}</style>
-<b>REPROBRIDGE / 1.0.1</b><h1>JavaScript failure</h1>
-<article><section><small>FILES</small><br>20 → 3</section><section><small>BYTES</small><br>3,037 → 358</section><section><small>VERIFIED</small><br>3 baseline · 3 final</section></article>
-<h2>Diagnostic · exit 1</h2><pre>Error: RB-DECIMAL-001: expected 12.50, received 12
-at file://&lt;project&gt;/src/main.js</pre>
-9 accepted / 28 attempts · local
-<h2>Source locations after reduction</h2><pre>src/main.js:3</pre>
-<details><summary>Why edits were rejected</summary><pre>2 × diagnostic changed or absent
-17 × failure regex did not match</pre>4 edits would remove a tracked line and were skipped without running the command.</details>
-<h2>Remaining files</h2><pre>package.json   119 B
-src/
-    format.js   67 B
-    main.js   172 B</pre><h2>Privacy review</h2><pre>No pattern hits. Review all files manually.</pre><h2>Replay</h2>Review project/, reprobridge.json and verify.py. Install pinned dependencies in an isolated environment. From the extracted folder run python -I verify.py --trust-local ONLY for reviewed code, or use the installed reprobridge verify . --engine docker --image IMAGE with a prepared image.
-<details open><summary>GitHub Issue · select and copy</summary><pre>## Reproduction · JavaScript
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-D5bOM9UXBUbxhFBb46SbxaFUckkIRb4vJ8LpeIf7vfY='; base-uri 'none'; form-action 'none'">
+<title>Error: RB-DECIMAL-001: expected 12.50, received 12 · ReproBridge</title><style>* {box-sizing:border-box}
+body {margin:0;background:#f6f8f9;color:#172a38;font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.top,main {max-width:1112px;margin:auto;padding:0 36px}
+header,.top div,nav {display:flex;align-items:center;gap:12px}
+header {justify-content:space-between}
+.top {height:80px;font-size:19px;letter-spacing:-.5px;border-bottom:1px solid #dbe3e7}
+.top div {font-weight:750}
+small,footer {color:#607080;font-size:13px;font-weight:450;letter-spacing:0}
+strong,.green {color:#04705c}
+strong {background:#dcf5ea;font-size:13px;letter-spacing:0;border-radius:20px;padding:6px 13px}
+.kicker {margin-top:36px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.6px;color:#526674}
+h1 {font-size:clamp(25px,3.5vw,38px);line-height:1.2;letter-spacing:-1.2px;margin:8px 0 20px}
+.error {border-left:3px solid #de652c;padding-left:16px;font-size:13px;color:#65524a}
+pre {font:14px/1.6 'SFMono-Regular',Consolas,'Liberation Mono',monospace;white-space:pre-wrap;margin:0}
+.error pre {font-weight:bold;color:#a23916;max-height:128px;overflow:auto}
+article {display:grid;grid-template-columns:repeat(4,1fr);margin:28px 0 16px;border:1px solid #dae1e7;border-radius:12px;background:white;padding:18px 0}
+article div {padding:0 22px;color:#576979;font-size:13px}
+article div+div {border-left:1px solid #dae1e7}
+article b {display:block;color:#132937;font-size:23px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+article b.green {color:#04705c}
+button,input {font:inherit;color:inherit;border:none;background:transparent;padding:10px;cursor:pointer}
+button:hover,button[aria-pressed=true] {color:#026750;background:#def4ed}
+nav {gap:22px;margin-bottom:16px;overflow:auto;border-bottom:1px solid #d8e1e7}
+nav button {font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;padding:13px 0;color:#516575}
+nav button[aria-pressed=true],nav button:hover {background:transparent;border-color:#07856c}
+.viewer,.card {background:white;border-radius:12px;border:1px solid #dae1e7;overflow:hidden}
+.viewer {display:grid;grid-template-columns:235px minmax(0,1fr)}
+aside {padding:12px;max-height:500px;overflow:auto}
+aside button,input {width:100%;display:block;text-align:left;font-size:14px;border-radius:7px}
+input {border:1px solid #dae1e7;cursor:text;margin-bottom:10px}
+aside button {font-weight:600;overflow-wrap:anywhere}
+aside small {display:block;margin-top:2px;font-size:12px}
+.code {background:#142431;color:#e4eff4;min-height:286px}
+.file header {padding:13px 20px;border-bottom:1px solid #334551;font:14px monospace;color:#99eed1}
+.file small {color:#aac1cd;white-space:nowrap}
+.file pre {padding:14px 0 22px;overflow:auto;max-height:480px;white-space:pre;line-height:1.8;tab-size:4}
+.file span {display:block;padding-right:18px;width:max-content;min-width:100%;min-height:1.8em}
+.hit {background:#493a2b;box-shadow:inset 3px 0 #ffb76c;color:#ffe2b3}
+i {display:inline-block;width:54px;padding-right:18px;text-align:right;color:#849fad;user-select:none;font-style:normal}
+.hit i {color:#ffc888}
+.card {padding:24px}
+.card pre {background:#f6f8f9;padding:16px;border-radius:8px}
+.card svg {width:100%;margin:15px 0}
+h2 {font-size:20px;letter-spacing:-.4px;margin:6px 0 14px}
+li {display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #d8e1e7}
+ul {padding:0}
+dl {display:grid;grid-template-columns:26% 1fr;gap:14px}
+dd {font:14px/1.6 monospace;margin:0}
+dt {font-weight:600}
+#copy {background:#05725c;color:white;border-radius:8px}
+footer {padding:22px 0 36px}
+[hidden] {display:none!important}
+@media(max-width:700px){
+.top,main {padding:0 16px}
+.top {font-size:16px;height:66px}
+.top small {display:none}
+strong {font-size:11px;padding:5px 8px}
+article {grid-template-columns:1fr 1fr;row-gap:14px}
+article div {padding:0 12px}
+article b {font-size:18px}
+.viewer {display:block}
+aside {max-height:164px}
+nav {gap:14px}
+nav button {font-size:13px}
+.card {padding:12px}
+dl {display:block}
+dd {margin-bottom:12px}
+}
+@media print {nav,aside,button,footer {display:none!important}.viewer,.page[hidden],.file[hidden] {display:block!important}.file pre {max-height:none;white-space:pre-wrap}.code {background:white;color:black}.hit {color:black}}
+</style></head>
+<body><header class="top"><div><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#162836"/><path stroke="#66efc4" stroke-width="3" fill="none" d="M7 23V10h10m8-1v13H15M6 16h20"/></svg>ReproBridge <small>v2.0.0</small></div><strong>✓ &nbsp;3 final matches</strong></header>
+<main><div class="kicker">JavaScript &nbsp; / &nbsp; EXIT 1</div>
+<h1>Error: RB-DECIMAL-001: expected 12.50, received 12</h1><div class="error"><pre>Error: RB-DECIMAL-001: expected 12.50, received 12
+at file://&lt;project&gt;/src/main.js</pre>src/main.js:3</div>
+<article><div>Files<b>20 → 3</b></div><div>Project bytes<b>3,037 → 358</b></div><div>Removed<b class="green">88.2%</b></div><div>Edits accepted<b>9 of 28</b></div></article>
+<nav><button data-tab="0" aria-pressed="true">Source</button><button data-tab="1" aria-pressed="false">Reduction</button><button data-tab="2" aria-pressed="false">Replay</button><button data-tab="3" aria-pressed="false">GitHub issue</button></nav>
+<section class="page"><div class="viewer"><aside><input type="search" placeholder="Filter files" aria-label="Filter files"><button data-file="f0" aria-pressed="true">src/main.js<small>280 → 172 B</small></button><button data-file="f1" aria-pressed="false">package.json<small>119 → 119 B</small></button><button data-file="f2" aria-pressed="false">src/format.js<small>151 → 67 B</small></button></aside><div class="code"><section id="f0" class="file"><header>src/main.js<small>172 bytes</small></header><pre><span class="line"><i>1</i>import { formatTotal } from &#x27;./format.js&#x27;;</span><span class="line"><i>2</i>const actual = formatTotal(12.5);</span><span class="hit"><i>3</i>if (actual !== &#x27;12.50&#x27;) throw new Error(`RB-DECIMAL-001: expected 12.50, received ${actual}`);</span></pre></section><section id="f1" class="file"><header>package.json<small>119 bytes</small></header><pre><span class="line"><i>1</i>{&quot;name&quot;:&quot;reprobridge-example&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;private&quot;:true,&quot;type&quot;:&quot;module&quot;,&quot;scripts&quot;:{&quot;start&quot;:&quot;node src/main.js&quot;}}</span></pre></section><section id="f2" class="file"><header>src/format.js<small>67 bytes</small></header><pre><span class="line"><i>1</i>export function formatTotal(n) {</span><span class="line"><i>2</i>  return String(Math.floor(n));</span><span class="line"><i>3</i>}</span></pre></section></div></div></section>
+<section class="page card"><h2>Project size by trial</h2><header>3,037 B <span>358 B</span></header><svg viewBox="0 0 800 154" role="img" aria-label="Bytes remaining after each accepted edit"><path fill="#dbf6ee" d="M0 6 H0.00 V6.00 H57.14 V16.88 H85.71 V116.87 H142.86 V119.45 H200.00 V120.65 H285.71 V123.04 H428.57 V124.52 H600.00 V127.42 H657.14 V128.30 H742.86 V129.50 H800.00 V129.50 V154 H0Z"/><path fill="none" stroke="#07856c" stroke-width="3" d="M0 6 H0.00 V6.00 H57.14 V16.88 H85.71 V116.87 H142.86 V119.45 H200.00 V120.65 H285.71 V123.04 H428.57 V124.52 H600.00 V127.42 H657.14 V128.30 H742.86 V129.50 H800.00 V129.50"/></svg>
+<p>28 candidate runs · 1 pass · 3 baseline matches · 3 final matches</p><h2>Rejected edits</h2><ul><li>failure regex did not match <b>17</b></li><li>diagnostic changed or absent <b>2</b></li></ul>4 edits skipped to preserve tracked lines.</section>
+<section class="page card"><h2>Replay the failure</h2><p>Review all files and commands in the extracted bundle. Install dependencies in an isolated environment. Only run trusted code locally.</p>
+<pre>python -I verify.py --trust-local</pre><dl><dt>Command</dt><dd>[&quot;npm&quot;, &quot;start&quot;]</dd><dt>Setup</dt><dd>None</dd><dt>Execution</dt><dd>local</dd><dt>Host</dt><dd>{&quot;host&quot;: &quot;Linux x86_64&quot;, &quot;python&quot;: &quot;3.12.16&quot;, &quot;node&quot;: &quot;v24.24.0&quot;, &quot;tsc&quot;: &quot;Version 5.9.3&quot;, &quot;npm&quot;: &quot;11.21.3&quot;}</dd><dt>Declared dependencies</dt><dd>None detected</dd><dt>Required output</dt><dd>None</dd><dt>Diagnostic SHA-256</dt><dd>414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484</dd><dt>Project SHA-256</dt><dd>693aabaa0860102950ec8590e0708c3221da0b9d70665f2378dd99023c8df7a9</dd></dl><h2>Privacy review</h2><pre>No pattern matches. Check the files manually before sharing.</pre></section>
+<section class="page card"><header><h2>Issue draft</h2><button id="copy">Copy Markdown</button></header><h3>Error: RB-DECIMAL-001: expected 12.50, received 12</h3><pre id="draft">## Observed behaviour
 
-Observed (exit 1)
+The command exits with code 1.
 
     Error: RB-DECIMAL-001: expected 12.50, received 12
     at file://&lt;project&gt;/src/main.js
 
-Expected behaviour: [describe the intended result]
+## How to reproduce
 
-### Steps
+Extract the attached reproduction ZIP and review the code and commands.
+Prepare the dependencies in an isolated environment. From the extracted
+directory, run the following only if you trust the code.
 
-Review project/, reprobridge.json and verify.py. Install pinned dependencies in an isolated environment. From the extracted folder run python -I verify.py --trust-local ONLY for reviewed code, or use the installed reprobridge verify . --engine docker --image IMAGE with a prepared image.
+    python -I verify.py --trust-local
 
-    Command argv: [&quot;npm&quot;, &quot;start&quot;]
-    Setup argv: null
-    Host tools: {&quot;host&quot;: &quot;Linux x86_64&quot;, &quot;python&quot;: &quot;3.12.16&quot;, &quot;node&quot;: &quot;v24.24.0&quot;, &quot;tsc&quot;: &quot;Version 5.9.3&quot;, &quot;npm&quot;: &quot;11.21.3&quot;}
-    Execution: local 
-    Declared dependencies: none detected
-    20 → 3 files   ·   3,037 → 358 bytes   ·   28 trials
-    Baseline matches: 3. Final matches: 3.
-    Project locations (reduced): [[&quot;src/main.js&quot;, 3]]
-    Required output: null
-    Diagnostic SHA-256: 414392b00d41122817a25ada0e98765e58f55002f8d5e1b0372b2e2bcb87e484
-</pre></details></html>
+The runner works on a temporary copy of project/.
+
+Command
+
+    [&quot;npm&quot;, &quot;start&quot;]
+
+Reduced locations
+
+    [[&quot;src/main.js&quot;, 3]]
+
+Host tools
+
+    {&quot;host&quot;: &quot;Linux x86_64&quot;, &quot;python&quot;: &quot;3.12.16&quot;, &quot;node&quot;: &quot;v24.24.0&quot;, &quot;tsc&quot;: &quot;Version 5.9.3&quot;, &quot;npm&quot;: &quot;11.21.3&quot;}
+
+Execution
+
+    &quot;local&quot;
+
+</pre></section>
+<footer>Generated locally by ReproBridge · Review the bundle before sharing.</footer></main><script type="text/javascript">"use strict";
+const all = selector => Array.from(document.querySelectorAll(selector));
+function switcher(controls, panes) {
+  const buttons = all(controls), sections = all(panes);
+  function select(index) {
+    sections.forEach((pane, i) => {
+      pane.hidden = i !== index;
+      buttons[i].setAttribute("aria-pressed", String(i === index));
+    });
+    const hit = sections[index]?.querySelector(".hit");
+    if (hit) hit.parentElement.scrollTop = hit.offsetTop - hit.parentElement.offsetTop - 90;
+  }
+  buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  select(0);
+}
+switcher("[data-tab]", ".page");
+switcher("[data-file]", ".file");
+document.querySelector("input").addEventListener("input", event => {
+  const query = event.target.value.toLowerCase();
+  all("[data-file]").forEach(b => b.hidden = !b.firstChild.textContent.toLowerCase().includes(query));
+});
+const copy = document.querySelector("#copy");
+copy.addEventListener("click", async () => {
+  const draft = document.querySelector("#draft");
+  try {
+    await navigator.clipboard.writeText(draft.textContent);
+    copy.textContent = "Copied";
+  } catch {
+    window.getSelection().selectAllChildren(draft);
+    copy.textContent = "Selected · copy manually";
+  }
+});
+</script></body></html>

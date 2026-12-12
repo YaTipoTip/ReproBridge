@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global typescript@5.9.3
-      - run: python -m pip install .
+      - run: python -m pip install ".[pytest]"
       - run: python -m unittest discover -s tests -v
   engines:
     runs-on: ubuntu-latest
@@ -51,4 +51,4 @@ jobs:
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python -m pip install --no-deps dist/*.whl
-      - run: cd .. && reprobridge --version
+      - run: cd .. && reprobridge --version && reprobridge demo --out rb-demo && reprobridge inspect rb-demo/reproduction.zip

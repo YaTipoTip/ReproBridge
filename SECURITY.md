@@ -16,3 +16,9 @@ Review the manifest and all source first. Prefer the installed verifier over run
 Hard-linked project files are rejected. Filenames with detected sensitive data are masked in scan results. Binary or non-UTF-8 data is blocked by default. Raw diagnostics are never stored in full logs by the CLI. A normalized excerpt can contain private information that the scanner misses. The preview prints the issue draft, so review terminal logging settings. Do not use remote engine contexts. Explicit TCP and SSH engine environment endpoints are rejected, but implicit contexts are outside this check.
 
 Version 1.0.1 records relative project locations and optional literal markers in plaintext. Markers are scanned before execution and export. A marker check searches output for a substring. Never use credentials as markers. Source positions strengthen symptom matching but do not authenticate the generator or establish root cause. Treat incoming manifests, project files and replay scripts as untrusted.
+
+## Version 2
+
+The project hash covers sorted UTF-8 paths and file digests. It does not cover commands, helpers, reports or the manifest itself. Never trust a bundle on the strength of its own hash. Use the installed inspect command before running anything. A received HTML file may have been modified. Generated reports include escaped previews of retained source, up to 200 files, 180,000 input bytes in total, 64,000 bytes and 800 lines per file. Review the actual files as well. The local diff view can show private lines removed during reduction. Keep terminal recordings private.
+
+The interactive picker reads filenames and test declarations without importing project modules. Suggested commands are untrusted. The demo runs built-in code with the current Python interpreter. Tool version probes still depend on a trusted PATH. The optional browser launch uses the operating system's configured browser.

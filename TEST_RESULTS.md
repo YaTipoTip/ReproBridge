@@ -1,4 +1,4 @@
-# ReproBridge 1.0.1 verification
+# ReproBridge 2.0.0 verification
 
 Linux x86_64, Python 3.12.16, Node 24.24.0, npm 11.21.3, TypeScript 5.9.3. See [local test log](reports/unittest.txt). Tests cover source position tracking, branch changes after export, legacy replay and literal output markers. The [same-error fixture](examples/same-error/main.py) retained the input-dependent raise on line 3. In 1.0.0, removing the input selected line 4. Both branches returned the same exit code, exception type and message.
 
@@ -8,12 +8,12 @@ Each row covers a small fixture. Counts and sizes cover project files including 
 
 | Case | Files | Bytes | Seconds | Candidates |
 |---|---:|---:|---:|---:|
-| [pandas 2.2.3, NumPy 2.3.5](reports/pandas-50980.json) | 3 → 2 | 244 → 166 | 4.022 | 11 |
-| [PyYAML 6.0.3](reports/pyyaml-173.json) | 3 → 2 | 214 → 145 | 0.864 | 11 |
-| [NumPy 2.3.5](reports/numpy-27985.json) | 3 → 2 | 503 → 242 | 3.010 | 28 |
-| [Python](reports/python-bug.json) | 1 → 1 | 92 → 45 | 0.525 | 3 |
-| [Node](reports/node-bug.json) | 20 → 3 | 3037 → 358 | 6.285 | 28 |
-| [TypeScript](reports/ts-bug.json) | 4 → 2 | 284 → 161 | 5.109 | 5 |
+| [pandas 2.2.3, NumPy 2.3.5](reports/pandas-50980.json) | 3 → 2 | 244 → 166 | 4.139 | 11 |
+| [PyYAML 6.0.3](reports/pyyaml-173.json) | 3 → 2 | 214 → 145 | 0.862 | 11 |
+| [NumPy 2.3.5](reports/numpy-27985.json) | 3 → 2 | 503 → 242 | 2.928 | 28 |
+| [Python](reports/python-bug.json) | 1 → 1 | 92 → 45 | 0.61 | 3 |
+| [Node](reports/node-bug.json) | 20 → 3 | 3037 → 358 | 6.303 | 28 |
+| [TypeScript](reports/ts-bug.json) | 4 → 2 | 284 → 161 | 4.999 | 5 |
 
 ## What the upstream examples establish
 
@@ -28,3 +28,9 @@ These are adaptations of reported symptoms, with deliberately removable code and
 The historical 1.0.0 [offline bisect](reports/bisect.txt) used packaging 21.3, 22.0 and 23.2 with the legacy version string from examples/version-check. Two runs per overlay located 22.0 as the first rejecting candidate in this set. Tests also exercise budget exhaustion, a changing exception, timeout, excessive output, privacy controls, malformed archives, failure identity and source preservation.
 
 No hosted Actions runs, macOS, Windows, Docker or Podman runtime checks were performed here. Tests of engine arguments and error handling leave isolation and resource enforcement unverified.
+
+## Version 2 workflows
+
+58 tests passed on Linux with pytest 9.2.0 available. The built-in demo took 68 candidate runs across three passes and shrank from 8 files and 1,247 bytes to 2 files and 209 bytes. A terminal session selected the Python fixture through start. A local Chromium check exercised the four tabs, file filtering, JSON source selection and the copy control or selection fallback. At a 360-pixel viewport the page stayed within the viewport on all four tabs. No external page requests were observed. This was a desktop browser with a narrow viewport.
+
+The Python, Node and TypeScript examples are small. The pytest example uses one ordinary assertion. Custom test reporters and large monorepos need separate validation. A passing replay checks the observed symptom.

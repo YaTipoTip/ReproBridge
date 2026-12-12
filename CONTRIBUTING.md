@@ -1,6 +1,6 @@
 # Contributing
 
-Use a fresh environment with Python 3.12, Node 24 and tsc 5.9.3 on PATH. Install with `python -m pip install -e .`. Run `python -m unittest discover -s tests -v`. A skipped runtime is a coverage gap. Add a small failing regression case, include a negative case with similar output, and keep fixtures free of private data. For execution changes, run the Docker job and document engine versions.
+Use a fresh environment with Python 3.12, Node 24 and tsc 5.9.3 on PATH. Install with `python -m pip install -e ".[pytest]"`. Run `python -m unittest discover -s tests -v`. A skipped runtime is a coverage gap. Add a small failing regression case, include a negative case with similar output, and keep fixtures free of private data. For execution changes, run the Docker job and document engine versions.
 
 To regenerate reports in a disposable environment:
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reprobridge-local"
-version = "1.0.1"
+version = "2.0.0"
 description = "Local, oracle-driven reduction of Python, JavaScript and TypeScript bug reproductions"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,4 +25,7 @@ reprobridge = "reprobridge.cli:main"
 include = ["reprobridge*"]
 
 [tool.setuptools.package-data]
-reprobridge = ["LICENSE"]
+reprobridge = ["LICENSE", "report.css", "report.js"]
+
+[project.optional-dependencies]
+pytest = ["pytest>=8,<10"]

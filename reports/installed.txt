@@ -1,4 +1,4 @@
-1.0.1
+2.0.0
 {
   "host": "Linux x86_64",
   "python": "3.12.16",
@@ -8,46 +8,61 @@
   "docker": false,
   "podman": false
 }
-Imported installed wheel
-> Python · 0 dependencies · local · 2 files
-> Baseline ×3 · exit 1 · fefd007014fa
-> File reduction: 2 -> 2 files; 2 trials.
-> Line reduction: main.py: 116 -> 81 bytes.
-> Rejected trials: diagnostic changed or absent (3), exit code changed (1), project source location changed (3)
-> input.txt · 7 B
-> main.py · 81 B
-> [temporary directory]/branch
-2 → 2 files   ·   123 → 88 bytes   ·   8 trials
+Installed wheel imported
+> Python · 0 dependencies · local · 8 files
+> Baseline ×2 · exit 1 · 3ab769ad70d2
+> File reduction: 8 -> 2 files; 6 trials.
+> Trials 10/100 · accepted 3
+> Trials 20/100 · accepted 9
+> Trials 30/100 · accepted 10
+> Trials 40/100 · accepted 12
+> Line reduction: main.py: 305 -> 259 bytes.
+> Pass 2 · revisiting earlier edits
+> Trials 50/100 · accepted 13
+> File reduction: 2 -> 2 files; 50 trials.
+> Line reduction: main.py: 259 -> 195 bytes.
+> Pass 3 · revisiting earlier edits
+> Trials 60/100 · accepted 15
+> File reduction: 2 -> 2 files; 61 trials.
+> Rejected trials: exit code changed (8), failure regex did not match (45)
+> basket.json · 14 B
+> main.py · 195 B
+> [temporary directory]/reprobridge-demo
+{'reduction_passes': 3, 'input_files': 8, 'output_files': 2, 'input_bytes': 1247, 'output_bytes': 209, 'candidate_trials': 68, 'accepted_trials': 15, 'candidate_budget': 100, 'protected_edits': 27, 'baseline_passes': 2, 'final_passes': 2}
+ReproBridge 2.0.0 · project checksum unchanged
+Setup    null
+Command  ["python", "-I", "-S", "main.py"]
+Exit     1
+Marker   ""
+Expected "KeyError: 'price'\nat <project>/main.py <genexpr>"
+      14 B  basket.json
+     195 B  main.py
+Metadata only. No commands executed. A matching checksum does not establish trust.
+> Verified twice
+> Verified twice
+ISSUE.md 782
+LICENSE 1081
+_reprobridge_core.py 33397
+project/basket.json 14
+project/main.py 195
+report.html 11384
+reprobridge.json 2107
+verify.py 847
 > Verified twice
 Matched twice
 > Verified twice
-python-case capture sec 1.55 {'input_files': 53, 'output_files': 3, 'input_bytes': 928, 'output_bytes': 187, 'candidate_trials': 41, 'accepted_trials': 10, 'candidate_budget': 60, 'protected_edits': 5, 'baseline_passes': 3, 'final_passes': 3} KeyError: 'price'
-at <project>/pricing.py <genexpr>
-import json
-from pricing import total
-items = json.load(open("basket.json"))
-print(total(items))
-
-python-case export 0 > Verified twice son 1132
-verify.py 701
-python-case verify 0 > Verified twice
-python-case -I 0  Matched twice
-source unchanged True
-js-case capture sec 1.58 {'input_files': 12, 'output_files': 2, 'input_bytes': 278, 'output_bytes': 105, 'candidate_trials': 24, 'accepted_trials': 7, 'candidate_budget': 60, 'protected_edits': 2, 'baseline_passes': 3, 'final_passes': 3} TypeError: Cannot read properties of null (reading 'toUpperCase')
-at Object.<anonymous> (<project>/main.js)
-const data = require("./profile.json");
-console.log(data.user.name.toUpperCase());
-
-js-case export 0 > Verified twice son 1101
-verify.py 701
-js-case verify 0 > Verified twice
-js-case -I 0  Matched twice
-source unchanged True
-ts-case capture sec 4.86 {'input_files': 5, 'output_files': 2, 'input_bytes': 173, 'output_bytes': 90, 'candidate_trials': 7, 'accepted_trials': 4, 'candidate_budget': 60, 'protected_edits': 2, 'baseline_passes': 3, 'final_passes': 3} main.ts: error TS2322: Type 'string' is not assignable to type 'number'.
-const limit: number = "5";
-
-ts-case export 0 > Verified twice son 1055
-verify.py 701
-ts-case verify 0 > Verified twice
-ts-case -I 0  Matched twice
-source unchanged True
+> Verified twice
+> Blocked possible secrets: credential assignment, possible hardcoded credential. Review with scan, exclude, or explicitly --allow-secrets.
+> Python · 0 dependencies · local · 1 files
+> Baseline ×2 · exit 1 · fc1643d2a2c9
+> File reduction: 1 -> 1 files; 1 trials.
+> Rejected trials: exit code changed (1)
+> main.py · 28 B
+> [temporary directory]/reviewed
+1 → 1 files   ·   28 → 28 bytes   ·   1 trials
+Report  [temporary directory]/reviewed/report.html
+Share   [temporary directory]/reviewed/reproduction.zip
+custom/main.py: OK
+custom/private.py: OK
+> Verified twice
+No broken requirements found.

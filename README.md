@@ -1,42 +1,66 @@
-# ReproBridge 1.0.1
+# ReproBridge
 
-[Русский](README.ru.md) · [Measurements](TEST_RESULTS.md) · [Security](SECURITY.md) · [Release guide](PUBLISHING.md)
+[По-русски](README.ru.md) · [Test results](TEST_RESULTS.md) · [Security](SECURITY.md) · [Release notes](RELEASE.md)
 
-Turn a repeatable Python, JavaScript or TypeScript failure into a smaller folder you can inspect before opening an issue. ReproBridge reruns the command in a fresh copy after each edit. The included decimal-formatting case shrank from 20 files to three while keeping the same Node error and exit code.
+ReproBridge turns a failing command into a smaller project you can attach to a bug report. It works with Python, JavaScript and TypeScript. You choose the failure. ReproBridge deletes files, code and optionally JSON fields, then reruns the command in a fresh copy to check each edit.
 
-## Two identical exceptions
+For example, a shopping cart crashes when one item has no price. Which receipt, field or line matters? In the built-in example, eight files shrink to a Python script and this input.
 
-The [same-error example](examples/same-error/main.py) raises the same ValueError at two different lines depending on whether input.txt exists. Version 1.0.0 could remove the input and preserve the wrong failure. With 1.0.1 the reduced case keeps the input and removes the fallback branch.
-
-```sh
-reprobridge capture --project examples/same-error --trust-local --out ../branch-case
-reprobridge verify ../branch-case/reproduction.zip --trust-local
+```json
+{"items":[{}]}
 ```
 
-Open report.html to see the remaining source locations and the reasons candidates were rejected.
+![Offline report showing the retained Python code and the two lines in the traceback](https://raw.githubusercontent.com/YaTipoTip/ReproBridge/main/assets/report.png)
 
-## Try the bundled example
+## Try it in a minute
 
-Python 3.10+ with venv is required. The release ZIP contains an offline wheel. From the extracted ReproBridge directory on Linux or macOS:
+Use Python 3.10 or newer. From the extracted release directory on Linux or macOS, install the bundled wheel offline.
 
 ```sh
 sh scripts/install.sh && . .venv/bin/activate
-reprobridge doctor
-reprobridge capture --project examples/python-bug --trust-local
-reprobridge verify examples/python-bug-repro --trust-local
+reprobridge demo --open
 ```
 
-On Windows PowerShell:
+In Windows PowerShell, run `./scripts/install.ps1` and then `./.venv/Scripts/reprobridge.exe demo --open`. From a Git checkout, run `python -m pip install .` in a virtual environment. The distribution is called **reprobridge-local**. The CLI has no required third-party packages.
 
-```powershell
-.\scripts\install.ps1
-.\.venv\Scripts\Activate.ps1
-reprobridge capture --project examples/python-bug --trust-local
+The demo runs a built-in Python program. Skip `--open` on a headless machine. Open the printed report path later. The Source tab highlights the traceback. Reduction shows which edits survived. Replay lists commands and dependencies. GitHub issue gives you a draft to copy. Nothing is posted.
+
+## Work on your own project
+
+```sh
+reprobridge plan --project myapp
+reprobridge start myapp --open
 ```
 
-For a source checkout without dist, use Python 3.10+ in a virtual environment and run `python -m pip install .`. No runtime dependencies for the CLI. Install your project's runtimes and dependencies separately. Use the same activated environment throughout. The distribution is named `reprobridge-local` and installs the `reprobridge` command.
+Plan reads the files without running them. Start suggests an entry point and up to 15 choices including simple top-level pytest tests. Choose a number or type a command. Review the code and dependencies first. Local execution gives the project your permissions and network access. The temporary copy does not restrict what the process can do. Use a prepared Docker or Podman image for isolation.
 
-Open **examples/python-bug-repro/report.html** locally. Inspect project/, reprobridge.json, verify.py and ISSUE.md. Edit the expected behaviour in the issue before posting. The adjacent reproduction.zip contains the generated case. Each capture needs a new destination outside the input. Move the previous result or use --out.
+To reproduce a specific test, install pytest in the same environment as ReproBridge. In a checkout, `python -m pip install ".[pytest]"` installs both.
+
+```sh
+reprobridge capture --project examples/pytest-cart \
+  --pytest test_cart.py::test_quantity --trust-local \
+  --title "Subtotal ignores item quantity" --expected "Three items at 199 cents should cost 597 cents." \
+  --out ../cart-case --open
+reprobridge diff ../cart-case --project examples/pytest-cart --patch
+reprobridge inspect ../cart-case/reproduction.zip
+reprobridge verify ../cart-case/reproduction.zip --trust-local
+```
+
+Here the test expects 597 and gets 199. A missing module, a collection error or a different failing test should stop the reduction. Use a single exact pytest node and the standard short traceback. Custom reporters, plugins and parametrized IDs can interfere. Install any project dependencies yourself.
+
+## Share a case
+
+1. Read the remaining files under `project/`, the commands in `reprobridge.json` and the report. The report includes source excerpts. Check the draft for sensitive information.
+2. Run `reprobridge inspect PATH` to list commands, file sizes and checksum status without execution. Use `diff` with the original project to see which files disappeared. The optional patch view prints changed files locally and may contain private lines.
+3. Attach `reproduction.zip` to the issue and paste the reviewed text from `ISSUE.md`. Opening a report or editing the draft does not update an existing ZIP. To change the project, capture again.
+
+For scripted use, add `--json` to plan, demo, capture, reduce, inspect, diff, verify or export. Progress goes to stderr. A changed project checksum stops verification before the command runs. Anyone can rewrite a manifest, so inspect the contents even when the checksum matches. Older cases may lack this check.
+
+## Choose how much to remove
+
+Use `--shrink-json` for JSON fixtures up to 256 KiB. It tries deleting fields and array elements and may compact whitespace. Duplicate keys and non-finite values are skipped. Use `--keep` to protect configuration or data that makes a case understandable. Use `--until-stable` to revisit files and fields after code deletion. All passes share `--max-tests`.
+
+In the [same-error example](examples/same-error/main.py) both branches raise the same exception. Removing input.txt would silently switch branches. Tracking the traceback keeps that file even though the exit code and message alone would allow its removal.
 
 ## Execution policy
 
@@ -92,7 +116,7 @@ This local mode sets PYTHONPATH and NODE_PATH. Check actual imports if your proj
 
 ## Development
 
-Run `python -m unittest discover -s tests -v`. Node and tsc enable integration tests. See CONTRIBUTING.md for the public cases. Exit 0 means success, 1 signals a verification failure or scan findings, 2 signals invalid inputs or a failed pipeline. ReproBridge contains no telemetry, AI service or upload command. MIT license.
+Run `python -m unittest discover -s tests -v`. Node and tsc enable integration tests. See CONTRIBUTING.md for the public cases. Exit 0 means success, 1 signals a verification failure, an inspect checksum mismatch or scan findings, 2 signals invalid inputs or a failed pipeline. ReproBridge contains no telemetry, AI service or upload command. MIT license.
 
 ## Inspect a case
 

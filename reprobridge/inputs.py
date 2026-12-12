@@ -71,7 +71,32 @@ def read_case(path: Path):
     if not raw or len(raw) > META_LIMIT:
         raise ReproError("Missing or oversized manifest")
     m = json.loads(raw.decode("utf8"))
+    if not isinstance(m, dict) or not isinstance(m.get("config"), dict):
+        raise ReproError("Invalid manifest")
     c = m["config"]
+    if m.get("version") == "2.0.0" or "project_sha256" in m:
+        if not re.fullmatch("[0-9a-f]{64}", m.get("project_sha256", "")):
+            raise ReproError("Invalid project checksum")
+    if not all(
+        isinstance(m.get(k, ""), str)
+        for k in ("title", "expected", "error", "execution", "version")
+    ):
+        raise ReproError("Invalid case description")
+    if not isinstance(c.get("pytest_node", ""), str) or (
+        c.get("pytest_node") and c["command"][-1] != c["pytest_node"]
+    ):
+        raise ReproError("Invalid pytest selector")
+    if not isinstance(m.get("progress", []), list) or not all(
+        isinstance(row, list)
+        and len(row) == 3
+        and all(type(x) is int and 0 <= x <= 2**31 for x in row)
+        for row in m.get("progress", [])
+    ):
+        raise ReproError("Invalid progress history")
+    if not isinstance(m.get("before_sizes", {}), dict) or not all(
+        type(x) is int and x >= 0 for x in m.get("before_sizes", {}).values()
+    ):
+        raise ReproError("Invalid file sizes")
     rejected = m.get("rejections", {})
     if not isinstance(rejected, dict) or not all(
         type(n) is int and n >= 0 for n in rejected.values()
@@ -89,6 +114,8 @@ def read_case(path: Path):
         fields.update({"sites", "require_text"})
         if not isinstance(c.get("sites"), list):
             raise ReproError("Missing source locations")
+    if "pytest_node" in c:
+        fields.add("pytest_node")
     if (
         set(c) != fields
         or not re.fullmatch("[0-9a-f]{64}", c["fingerprint"])

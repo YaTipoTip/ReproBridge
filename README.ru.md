@@ -1,27 +1,47 @@
-# ReproBridge 1.0.1
+# ReproBridge 2.0.0
 
-[English](README.md) · [Проверки](TEST_RESULTS.md) · [Ограничения](SECURITY.md)
+[English](README.md) · [Измерения](TEST_RESULTS.md) · [Безопасность](SECURITY.md)
 
-Утилита сокращает проект с воспроизводимым сбоем Python, JavaScript или TypeScript. После каждой правки она запускает команду в свежей копии. В комплекте есть примеры, шесть автономных HTML-отчётов и установочный пакет без внешних зависимостей.
+Если для описания ошибки приходится отправлять весь проект, попробуйте сначала сократить его. ReproBridge убирает файлы и строки кода, после каждой правки запускает команду в свежей копии и проверяет, сохранилась ли ошибка. Поддерживаются Python, JavaScript и TypeScript.
 
-## Быстрый старт
+## Первый запуск
 
-Распакуйте архив и откройте терминал в ReproBridge. Нужен Python 3.10+ с venv. На Linux и macOS выполните:
+Распакуйте архив и откройте терминал в каталоге ReproBridge. Нужен Python 3.10 или новее с venv. В Linux и macOS выполните две команды.
 
 ```sh
 sh scripts/install.sh && . .venv/bin/activate
-reprobridge capture --project examples/python-bug --trust-local
+reprobridge demo --open
 ```
 
-В PowerShell на Windows:
+В Windows PowerShell выполните `./scripts/install.ps1`, затем `./.venv/Scripts/reprobridge.exe demo --open`. Для установки из исходников без dist используйте `python -m pip install .` в виртуальном окружении.
 
-```powershell
-.\scripts\install.ps1
-.\.venv\Scripts\Activate.ps1
-reprobridge capture --project examples/python-bug --trust-local
+Пример считает стоимость корзины. У одного товара отсутствует цена. После сокращения в корзине остаётся только `{"items":[{}]}`. В отчёте нажмите basket.json, чтобы увидеть этот файл. На вкладке Reduction видны принятые и отклонённые изменения. Replay показывает команды и зависимости. GitHub issue содержит черновик сообщения. Отчёт работает без сервера и подключения к интернету.
+
+![Пример отчёта](assets/report.png)
+
+## Найти нужный тест
+
+```sh
+reprobridge plan --project myapp
+reprobridge start myapp --open
 ```
 
-При установке из Git без dist используйте `python -m pip install .` в виртуальном окружении. Откройте examples/python-bug-repro/report.html. В каталоге рядом находятся сокращённый project, текст ISSUE.md, параметры reprobridge.json, скрипт verify.py и reproduction.zip. Для повторного запуска выберите новый путь через --out вне исходного проекта.
+Замените myapp на путь к проекту. Первая команда только читает файлы. Вторая предлагает выбрать команду или тест по номеру. Можно вписать свою команду. Для локального запуска нужно ввести TRUST. Любой запущенный таким способом код получает ваши права и доступ к сети. Для контейнерного запуска заранее подготовьте локальный образ с зависимостями.
+
+Если знаете название теста, укажите его явно. Пример из репозитория требует pytest в том же окружении, что и ReproBridge.
+
+```sh
+python -m pip install ".[pytest]"
+reprobridge capture --project examples/pytest-cart --pytest test_cart.py::test_quantity --trust-local --out ../cart-case
+reprobridge inspect ../cart-case/reproduction.zip
+reprobridge diff ../cart-case --project examples/pytest-cart --patch
+```
+
+В этом тесте три товара по 199 центов дают 199 вместо 597. Для распознавания сбоя нужен стандартный краткий вывод pytest. Команды inspect и diff ничего не запускают. Параметр --patch выводит локальные правки в терминал. Не публикуйте этот вывод без проверки.
+
+Для сокращения объектов и массивов JSON до 256 КиБ добавьте `--shrink-json`. Если после удаления кода какие-то файлы стали лишними, `--until-stable` повторит проходы в пределах общего бюджета `--max-tests`. Для автоматизации у plan, demo, capture, reduce, inspect, diff, verify и export есть `--json`. Ход работы пишется в stderr.
+
+Перед отправкой проверьте project, reprobridge.json, ISSUE.md и report.html. HTML содержит фрагменты кода. Прикрепите reproduction.zip вручную. Изменение отдельного файла не обновляет архив. При расхождении контрольной суммы проекта версия 2 останавливает запуск. Совпадение суммы не подтверждает авторство.
 
 ## Проверка одинаковых ошибок
 
