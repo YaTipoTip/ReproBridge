@@ -105,15 +105,17 @@ class Workflows(unittest.TestCase):
 
     def test_changed_checksum_stops_before_execution(self):
         self.capture("--max-tests", "0")
-        marker = self.root / "ran"
-        (self.out / "project/main.py").write_text(
-            f"open({str(marker)!r},'w').close()\n"
-        )
+        from reprobridge.cli import main
+
+        (self.out / "project/main.py").write_text('raise ValueError("changed input")\n')
         self.assertEqual(self.cli("inspect", self.out, code=1)["integrity"], "changed")
-        self.assertIn(
-            "changed", self.cli("verify", self.out, "--trust-local", code=1)["error"]
-        )
-        self.assertFalse(marker.exists())
+        with (
+            patch("reprobridge.cli.trial", side_effect=AssertionError) as run,
+            patch("reprobridge.cli.log") as log,
+        ):
+            self.assertEqual(main(["verify", str(self.out), "--trust-local"]), 1)
+            self.assertIn("content changed", str(log.call_args.args[0]))
+            run.assert_not_called()
 
     def test_invalid_metadata(self):
         self.capture("--max-tests", "0")
